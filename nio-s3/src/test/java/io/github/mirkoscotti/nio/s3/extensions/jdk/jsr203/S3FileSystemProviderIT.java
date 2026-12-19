@@ -167,6 +167,15 @@ class S3FileSystemProviderIT
 	}
 
 	@Test
+	void checkAccessTest()
+	{
+		CONTAINER.createObject(TEST_BUCKET, SOURCE_FILE);
+		var file = fileSystem.getPath(SOURCE_FILE);
+		Assertions.assertTrue(Files.isReadable(file));
+		Assertions.assertFalse(Files.isWritable(file));
+	}
+
+	@Test
 	void copyDirectoryTest() throws IOException
 	{
 		CONTAINER.createObject(TEST_BUCKET, A);
