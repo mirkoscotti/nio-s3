@@ -63,7 +63,7 @@ class BucketFileStoreTest
 	@Test
 	void isReadOnlyTest()
 	{
-		when(awsFacade.isBucketReadOnly(BUCKET_NAME)).thenReturn(true);
+		Mockito.when(awsFacade.isBucketReadOnly(BUCKET_NAME)).thenReturn(true);
 		var fileStore = new BucketFileStore(awsFacade, BUCKET_NAME);
 		Assertions.assertTrue(fileStore.isReadOnly());
 	}

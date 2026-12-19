@@ -1,12 +1,5 @@
 package io.github.mirkoscotti.nio.s3.extensions.jdk.jsr203;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockConstruction;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.withSettings;
-
 import java.nio.file.Path;
 import java.nio.file.StandardWatchEventKinds;
 import java.nio.file.WatchEvent;
@@ -56,7 +49,7 @@ class DirectoryWatchKeyTest
 			var list = watchKey.pollEvents();
 			Assertions.assertEquals(1, list.size());
 			var queue = Assertions.assertInstanceOf(BlockingQueue.class, mock.constructed().get(0));
-			verify(queue, Mockito.atLeastOnce()).clear();
+			Mockito.verify(queue, Mockito.atLeastOnce()).clear();
 		}
 	}
 
@@ -70,7 +63,7 @@ class DirectoryWatchKeyTest
 			var watchKey = new DirectoryWatchKey(directory);
 			field.set(watchKey, false);
 			Assertions.assertFalse(watchKey.reset());
-			verify(mock.constructed().get(0), never()).clear();
+			Mockito.verify(mock.constructed().get(0), Mockito.never()).clear();
 		}
 	}
 
@@ -81,7 +74,7 @@ class DirectoryWatchKeyTest
 		{
 			var watchKey = new DirectoryWatchKey(directory);
 			Assertions.assertTrue(watchKey.reset());
-			verify(mock.constructed().get(0), Mockito.atLeastOnce()).clear();
+			Mockito.verify(mock.constructed().get(0), Mockito.atLeastOnce()).clear();
 		}
 	}
 
@@ -94,9 +87,9 @@ class DirectoryWatchKeyTest
 			var watchKey = new DirectoryWatchKey(directory);
 			watchKey.cancel();
 			var map = mapMock.constructed().get(0);
-			verify(map, Mockito.atLeastOnce()).clear();
+			Mockito.verify(map, Mockito.atLeastOnce()).clear();
 			var queue = queueMock.constructed().get(0);
-			verify(queue, Mockito.atLeastOnce()).clear();
+			Mockito.verify(queue, Mockito.atLeastOnce()).clear();
 		}
 	}
 
@@ -118,8 +111,8 @@ class DirectoryWatchKeyTest
 			watchKey.updateEvents(Map.of("file", instant));
 			if (mock.constructed().get(0) instanceof ConcurrentHashMap<?, ?> map)
 			{
-				verify(map, Mockito.atLeastOnce()).clear();
-				verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
+				Mockito.verify(map, Mockito.atLeastOnce()).clear();
+				Mockito.verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
 			}
 			else
 			{
@@ -131,7 +124,7 @@ class DirectoryWatchKeyTest
 	@Test
 	void insertEventsTest(@Mock BucketFileSystem fileSystem, @Mock Instant instant)
 	{
-		when(directory.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(directory.getFileSystem()).thenReturn(fileSystem);
 		try (var queueMock = Mockito.mockConstruction(LinkedBlockingQueue.class);
 			 var mapMock = Mockito.mockConstruction(ConcurrentHashMap.class,
 													initializeSettings(),
@@ -141,8 +134,8 @@ class DirectoryWatchKeyTest
 			watchKey.updateEvents(Map.of("new", instant));
 			if (mapMock.constructed().get(0) instanceof ConcurrentHashMap<?, ?> map)
 			{
-				verify(map, Mockito.atLeastOnce()).clear();
-				verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
+				Mockito.verify(map, Mockito.atLeastOnce()).clear();
+				Mockito.verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
 			}
 			else
 			{
@@ -150,7 +143,7 @@ class DirectoryWatchKeyTest
 			}
 			@SuppressWarnings("unchecked")
 			BlockingQueue<WatchEvent<?>> queue = queueMock.constructed().get(0);
-			verify(queue, Mockito.atLeastOnce()).add(Mockito.any(WatchEvent.class));
+			Mockito.verify(queue, Mockito.atLeastOnce()).add(Mockito.any(WatchEvent.class));
 		}
 	}
 
@@ -169,8 +162,8 @@ class DirectoryWatchKeyTest
 				if (entry.getValue() instanceof Instant instant)
 				{
 					watchKey.updateEvents(Map.of(entry.getKey().toString(), instant));
-					verify(map, Mockito.atLeastOnce()).clear();
-					verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
+					Mockito.verify(map, Mockito.atLeastOnce()).clear();
+					Mockito.verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
 				}
 				else
 				{
@@ -183,14 +176,14 @@ class DirectoryWatchKeyTest
 			}
 			@SuppressWarnings("unchecked")
 			BlockingQueue<WatchEvent<?>> queue = queueMock.constructed().get(0);
-			verify(queue, never()).add(Mockito.any(WatchEvent.class));
+			Mockito.verify(queue, Mockito.never()).add(Mockito.any(WatchEvent.class));
 		}
 	}
 
 	@Test
 	void modifyEventsTest(@Mock BucketFileSystem fileSystem, @Mock Instant instant)
 	{
-		when(directory.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(directory.getFileSystem()).thenReturn(fileSystem);
 		try (var queueMock = Mockito.mockConstruction(LinkedBlockingQueue.class);
 			 var mapMock = Mockito.mockConstruction(ConcurrentHashMap.class,
 													initializeSettings(),
@@ -201,8 +194,8 @@ class DirectoryWatchKeyTest
 			{
 				var entry = map.entrySet().stream().findFirst().orElseGet(Assertions::fail);
 				watchKey.updateEvents(Map.of(entry.getKey().toString(), instant));
-				verify(map, Mockito.atLeastOnce()).clear();
-				verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
+				Mockito.verify(map, Mockito.atLeastOnce()).clear();
+				Mockito.verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
 			}
 			else
 			{
@@ -210,17 +203,17 @@ class DirectoryWatchKeyTest
 			}
 			@SuppressWarnings("unchecked")
 			BlockingQueue<WatchEvent<?>> queue = queueMock.constructed().get(0);
-			verify(queue, Mockito.atLeastOnce()).add(Mockito.any(WatchEvent.class));
+			Mockito.verify(queue, Mockito.atLeastOnce()).add(Mockito.any(WatchEvent.class));
 		}
 	}
 
 	@Test
 	void noModifyEventsTest(@Mock BucketFileSystem fileSystem)
 	{
-		try (var queueMock = mockConstruction(LinkedBlockingQueue.class);
-			 var mapMock = mockConstruction(ConcurrentHashMap.class,
-											initializeSettings(),
-											this::initializeWithOneFile))
+		try (var queueMock = Mockito.mockConstruction(LinkedBlockingQueue.class);
+			 var mapMock = Mockito.mockConstruction(ConcurrentHashMap.class,
+													initializeSettings(),
+													this::initializeWithOneFile))
 		{
 			var watchKey = new DirectoryWatchKey(directory, StandardWatchEventKinds.ENTRY_MODIFY);
 			if (mapMock.constructed().get(0) instanceof ConcurrentHashMap<?, ?> map)
@@ -229,8 +222,8 @@ class DirectoryWatchKeyTest
 				if (entry.getValue() instanceof Instant instant)
 				{
 					watchKey.updateEvents(Map.of(entry.getKey().toString(), instant));
-					verify(map, Mockito.atLeastOnce()).clear();
-					verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
+					Mockito.verify(map, Mockito.atLeastOnce()).clear();
+					Mockito.verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
 				}
 				else
 				{
@@ -243,14 +236,14 @@ class DirectoryWatchKeyTest
 			}
 			@SuppressWarnings("unchecked")
 			BlockingQueue<WatchEvent<?>> queue = queueMock.constructed().get(0);
-			verify(queue, never()).add(Mockito.any(WatchEvent.class));
+			Mockito.verify(queue, Mockito.never()).add(Mockito.any(WatchEvent.class));
 		}
 	}
 
 	@Test
 	void deleteEventsTest(@Mock BucketFileSystem fileSystem, @Mock Instant instant)
 	{
-		when(directory.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(directory.getFileSystem()).thenReturn(fileSystem);
 		try (var queueMock = Mockito.mockConstruction(LinkedBlockingQueue.class);
 			 var mapMock = Mockito.mockConstruction(ConcurrentHashMap.class,
 													initializeSettings(),
@@ -260,8 +253,8 @@ class DirectoryWatchKeyTest
 			watchKey.updateEvents(Map.of("new", instant));
 			if (mapMock.constructed().get(0) instanceof ConcurrentHashMap<?, ?> map)
 			{
-				verify(map, Mockito.atLeastOnce()).clear();
-				verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
+				Mockito.verify(map, Mockito.atLeastOnce()).clear();
+				Mockito.verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
 			}
 			else
 			{
@@ -269,7 +262,7 @@ class DirectoryWatchKeyTest
 			}
 			@SuppressWarnings("unchecked")
 			BlockingQueue<WatchEvent<?>> queue = queueMock.constructed().get(0);
-			verify(queue, Mockito.atLeastOnce()).add(Mockito.any(WatchEvent.class));
+			Mockito.verify(queue, Mockito.atLeastOnce()).add(Mockito.any(WatchEvent.class));
 		}
 	}
 
@@ -288,8 +281,8 @@ class DirectoryWatchKeyTest
 				if (entry.getValue() instanceof Instant instant)
 				{
 					watchKey.updateEvents(Map.of(entry.getKey().toString(), instant));
-					verify(map, Mockito.atLeastOnce()).clear();
-					verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
+					Mockito.verify(map, Mockito.atLeastOnce()).clear();
+					Mockito.verify(map, Mockito.atLeastOnce()).putAll(Mockito.anyMap());
 				}
 				else
 				{
@@ -302,7 +295,7 @@ class DirectoryWatchKeyTest
 			}
 			@SuppressWarnings("unchecked")
 			BlockingQueue<WatchEvent<?>> queue = queueMock.constructed().get(0);
-			verify(queue, never()).add(Mockito.any(WatchEvent.class));
+			Mockito.verify(queue, Mockito.never()).add(Mockito.any(WatchEvent.class));
 		}
 	}
 
@@ -323,23 +316,23 @@ class DirectoryWatchKeyTest
 
 	private void initializeEvent(BlockingQueue<WatchEvent<?>> queue, Context context)
 	{
-		var watchEvent = mock(WatchEvent.class);
-		when(queue.toArray()).thenReturn(new WatchEvent<?>[] {watchEvent});
+		var watchEvent = Mockito.mock(WatchEvent.class);
+		Mockito.when(queue.toArray()).thenReturn(new WatchEvent<?>[] {watchEvent});
 	}
 
 	private void initializeEmpty(ConcurrentHashMap<String, Instant> map, Context context)
 	{
-		when(map.isEmpty()).thenReturn(true);
+		Mockito.when(map.isEmpty()).thenReturn(true);
 	}
 
 	private void initializeWithOneFile(ConcurrentHashMap<String, Instant> map, Context context)
 	{
-		var instant = mock(Instant.class);
+		var instant = Mockito.mock(Instant.class);
 		map.put("initial", instant);
 	}
 
 	private MockSettings initializeSettings()
 	{
-		return withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS);
+		return Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS);
 	}
 }

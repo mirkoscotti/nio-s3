@@ -1,9 +1,5 @@
 package io.github.mirkoscotti.nio.s3.extensions.jdk.jsr203;
 
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.io.IOException;
 import java.nio.file.FileSystem;
 import java.util.function.Consumer;
@@ -51,8 +47,9 @@ class BucketFileSystemTest
 	@Test
 	void bucketNameExceptionTest()
 	{
-		doThrow(BucketNameException.class).when(awsFacade)
-										  .createBucket(Mockito.any(BucketDescriptor.class));
+		Mockito.doThrow(BucketNameException.class)
+			   .when(awsFacade)
+			   .createBucket(Mockito.any(BucketDescriptor.class));
 		Assertions.assertThrows(IllegalArgumentException.class, () -> doWithFileSystem(item ->
 		{
 		}));
@@ -61,8 +58,9 @@ class BucketFileSystemTest
 	@Test
 	void unpredictedIssueTest()
 	{
-		doThrow(RuntimeException.class).when(awsFacade)
-									   .createBucket(Mockito.any(BucketDescriptor.class));
+		Mockito.doThrow(RuntimeException.class)
+			   .when(awsFacade)
+			   .createBucket(Mockito.any(BucketDescriptor.class));
 		Assertions.assertThrows(IllegalArgumentException.class, () -> doWithFileSystem(item ->
 		{
 		}));
@@ -71,25 +69,26 @@ class BucketFileSystemTest
 	@Test
 	void providerTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(item -> Assertions.assertEquals(fileSystemProvider, item.provider()));
 	}
 
 	@Test
 	void isFileSystemOpen()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
-		when(fileSystemProvider.isFileSystemOpen(Mockito.any(BucketFileSystem.class))).thenReturn(true);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(fileSystemProvider.isFileSystemOpen(Mockito.any(BucketFileSystem.class)))
+			   .thenReturn(true);
 		doWithFileSystem(item -> Assertions.assertTrue(item.isOpen()));
 	}
 
 	@Test
 	void isReadOnlyTest() throws IOException
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		try (var mock = Mockito.mockConstruction(BucketFileStore.class, this::readOnlyFileStore);
 			 var fileSystem = new BucketFileSystem(awsFacade, bucketDescriptor, fileSystemProvider))
 		{
@@ -100,24 +99,24 @@ class BucketFileSystemTest
 	@Test
 	void getSeparatorTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(item -> Assertions.assertEquals("/", item.getSeparator()));
 	}
 
 	@Test
 	void getRootDirectoriesTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(this::getRootDirectoriesTest);
 	}
 
 	@Test
 	void getFileStoresTest() throws IOException
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		try (var mock = Mockito.mockConstruction(BucketFileStore.class);
 			 var fileSystem = new BucketFileSystem(awsFacade, bucketDescriptor, fileSystemProvider))
 		{
@@ -130,8 +129,8 @@ class BucketFileSystemTest
 	@Test
 	void getPathTest() throws IOException
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		try (var mock = Mockito.mockConstruction(BucketPath.class);
 			 var fileSystem = new BucketFileSystem(awsFacade, bucketDescriptor, fileSystemProvider))
 		{
@@ -143,16 +142,16 @@ class BucketFileSystemTest
 	@Test
 	void supportedFileAttributeViewsTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(this::supportedFileAttributeViewsTest);
 	}
 
 	@Test
 	void getPathMatcherFromNullPatternTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(item -> Assertions.assertThrows(NullPointerException.class,
 														 () -> item.getPathMatcher(null)));
 	}
@@ -160,8 +159,8 @@ class BucketFileSystemTest
 	@Test
 	void getPathMatcherFromMalformedPatternTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(item -> Assertions.assertThrows(IllegalArgumentException.class,
 														 () -> item.getPathMatcher("malformed-pattern")));
 	}
@@ -173,10 +172,10 @@ class BucketFileSystemTest
 							@Mock BucketPath path)
 		throws IOException
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
-		when(pathSyntax.pattern(Mockito.anyString())).thenReturn(pattern);
-		when(pattern.matcher(Mockito.anyString())).thenReturn(matcher);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(pathSyntax.pattern(Mockito.anyString())).thenReturn(pattern);
+		Mockito.when(pattern.matcher(Mockito.anyString())).thenReturn(matcher);
 		try (var mock = Mockito.mockStatic(PathSyntax.class);
 			 var fileSystem = new BucketFileSystem(awsFacade, bucketDescriptor, fileSystemProvider))
 		{
@@ -186,15 +185,15 @@ class BucketFileSystemTest
 			var pathMatcher = fileSystem.getPathMatcher(String.join(":", glob, globPattern));
 			pathMatcher.matches(path);
 			mock.verify(() -> PathSyntax.of(glob), Mockito.atLeastOnce());
-			verify(pathSyntax, Mockito.atLeastOnce()).pattern(globPattern);
+			Mockito.verify(pathSyntax, Mockito.atLeastOnce()).pattern(globPattern);
 		}
 	}
 
 	@Test
 	void getUserPrincipalLookupServiceTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(item -> Assertions.assertThrows(UnsupportedOperationException.class,
 														 item::getUserPrincipalLookupService));
 	}
@@ -202,8 +201,8 @@ class BucketFileSystemTest
 	@Test
 	void newWatchServiceTest() throws IOException
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		try (var mock = Mockito.mockConstruction(DirectoryWatchService.class);
 			 var fileSystem = new BucketFileSystem(awsFacade, bucketDescriptor, fileSystemProvider))
 		{
@@ -215,8 +214,8 @@ class BucketFileSystemTest
 	@Test
 	void hashCodeWithSameInstancesTest() throws IOException
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		try (var fileSystem1 = new BucketFileSystem(awsFacade,
 													bucketDescriptor,
 													fileSystemProvider);
@@ -235,9 +234,9 @@ class BucketFileSystemTest
 											@Mock S3FileSystemProvider fileSystemProvider)
 		throws IOException
 	{
-		when(this.bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(this.bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
 		try (var fileSystem1 = new BucketFileSystem(this.awsFacade,
 													this.bucketDescriptor,
 													this.fileSystemProvider);
@@ -252,16 +251,16 @@ class BucketFileSystemTest
 	@Test
 	void equalsToNullTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(this::equalsToNullTest);
 	}
 
 	@Test
 	void equalsToDifferentFileSystemTest(@Mock FileSystem otherFileSystem)
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(item -> equalsToDifferentFileSystemTest(item, otherFileSystem));
 	}
 
@@ -269,9 +268,9 @@ class BucketFileSystemTest
 	void equalsToFileSystemWithDifferentProviderTest(@Mock S3FileSystemProvider fileSystemProvider)
 		throws IOException
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
 		try (var fileSystem1 = new BucketFileSystem(awsFacade,
 													bucketDescriptor,
 													this.fileSystemProvider);
@@ -289,10 +288,10 @@ class BucketFileSystemTest
 													  @Mock BucketRecord bucketKey)
 		throws IOException
 	{
-		when(this.bucketDescriptor.bucketKey()).thenReturn(this.bucketKey);
-		when(this.bucketKey.bucketName()).thenReturn(BUCKET_NAME);
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn("other-bucket");
+		Mockito.when(this.bucketDescriptor.bucketKey()).thenReturn(this.bucketKey);
+		Mockito.when(this.bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn("other-bucket");
 		try (var fileSystem1 = new BucketFileSystem(awsFacade,
 													this.bucketDescriptor,
 													fileSystemProvider);
@@ -308,8 +307,8 @@ class BucketFileSystemTest
 	@Test
 	void equalsTest() throws IOException
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		try (var fileSystem1 = new BucketFileSystem(awsFacade,
 													bucketDescriptor,
 													fileSystemProvider);
@@ -325,22 +324,22 @@ class BucketFileSystemTest
 	@Test
 	void bucketNameTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(item -> Assertions.assertEquals(BUCKET_NAME, item.bucketName()));
 	}
 
 	@Test
 	void awsFacadeTest()
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
-		when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		doWithFileSystem(item -> Assertions.assertEquals(awsFacade, item.awsFacade()));
 	}
 
 	private void readOnlyFileStore(BucketFileStore fileStore, Context context)
 	{
-		when(fileStore.isReadOnly()).thenReturn(true);
+		Mockito.when(fileStore.isReadOnly()).thenReturn(true);
 	}
 
 	private void getRootDirectoriesTest(BucketFileSystem fileSystem)

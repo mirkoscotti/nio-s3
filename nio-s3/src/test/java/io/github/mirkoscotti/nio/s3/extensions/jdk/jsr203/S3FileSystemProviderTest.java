@@ -1,9 +1,5 @@
 package io.github.mirkoscotti.nio.s3.extensions.jdk.jsr203;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
-
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.DirectoryStream.Filter;
@@ -108,8 +104,8 @@ class S3FileSystemProviderTest
 			 var fileStoreMock = Mockito.mockConstruction(BucketFileStore.class))
 		{
 			referenceMock.when(() -> LazyReference.of(Mockito.any())).thenReturn(reference);
-			when(reference.get()).thenReturn(connector);
-			var awsFacade = spy(AwsFacade.create(awsRecord));
+			Mockito.when(reference.get()).thenReturn(connector);
+			var awsFacade = Mockito.spy(AwsFacade.create(awsRecord));
 			try (var facadeMock = Mockito.mockStatic(AwsFacade.class))
 			{
 				facadeMock.when(() -> AwsFacade.create(Mockito.any(AwsRecord.class)))
@@ -185,7 +181,7 @@ class S3FileSystemProviderTest
 	@Test
 	void getPathCreatingNewFileSystemTest(@Mock URI uri, @Mock AwsFacade awsFacade)
 	{
-		when(uri.getPath()).thenReturn("path");
+		Mockito.when(uri.getPath()).thenReturn("path");
 		try (var bucketDescriptorMock = Mockito.mockConstruction(BucketDescriptor.class,
 																 this::initializeBucketDescriptor);
 			 var fileSystemMock = Mockito.mockConstruction(BucketFileSystem.class,
@@ -212,7 +208,7 @@ class S3FileSystemProviderTest
 	@Test
 	void newByteChannelTest(@Mock BucketFileSystem fileSystem)
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
 		try (var mock = Mockito.mockConstruction(BucketSeekableByteChannel.class))
 		{
 			var fileSystemProvider = new S3FileSystemProvider();
@@ -236,7 +232,7 @@ class S3FileSystemProviderTest
 	void newDirectoryStreamTest(@Mock BucketFileSystem fileSystem,
 								@Mock Filter<? super Path> filter)
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
 		try (var mock = Mockito.mockConstruction(BucketDirectoryStream.class))
 		{
 			var fileSystemProvider = new S3FileSystemProvider();
@@ -260,14 +256,14 @@ class S3FileSystemProviderTest
 														@Mock BucketFileStore fileStore,
 														@Mock AwsFacade awsFacade)
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(path.getParent()).thenReturn(path);
-		when(path.isRootDirectory()).thenReturn(false);
-		when(fileSystem.awsFacade()).thenReturn(awsFacade);
-		when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
-		when(fileStore.name()).thenReturn("test-bucket");
-		when(awsFacade.objectMetadata(Mockito.anyString(),
-									  Mockito.anyString())).thenThrow(S3Exception.class);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(path.getParent()).thenReturn(path);
+		Mockito.when(path.isRootDirectory()).thenReturn(false);
+		Mockito.when(fileSystem.awsFacade()).thenReturn(awsFacade);
+		Mockito.when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
+		Mockito.when(fileStore.name()).thenReturn("test-bucket");
+		Mockito.when(awsFacade.objectMetadata(Mockito.anyString(), Mockito.anyString()))
+			   .thenThrow(S3Exception.class);
 		var fileSystemProvider = new S3FileSystemProvider();
 		var exception = Assertions.assertThrows(IOException.class,
 												() -> fileSystemProvider.createDirectory(path));
@@ -288,8 +284,8 @@ class S3FileSystemProviderTest
 	{
 		try
 		{
-			when(path1.toRealPath(Mockito.any(LinkOption[].class))).thenReturn(path2);
-			when(path2.toAbsolutePath()).thenReturn(path3);
+			Mockito.when(path1.toRealPath(Mockito.any(LinkOption[].class))).thenReturn(path2);
+			Mockito.when(path2.toAbsolutePath()).thenReturn(path3);
 			var fileSystemProvider = new S3FileSystemProvider();
 			Assertions.assertFalse(JunitHelper.tryCall(() -> fileSystemProvider.isSameFile(path1,
 																						   path2)));
@@ -311,8 +307,8 @@ class S3FileSystemProviderTest
 	void isRelativeFileSameAsAbsoluteTest(@Mock BucketPath path1, @Mock BucketPath path2)
 		throws IOException
 	{
-		when(path1.toRealPath(Mockito.any(LinkOption[].class))).thenReturn(path2);
-		when(path2.toAbsolutePath()).thenReturn(path2);
+		Mockito.when(path1.toRealPath(Mockito.any(LinkOption[].class))).thenReturn(path2);
+		Mockito.when(path2.toAbsolutePath()).thenReturn(path2);
 		var fileSystemProvider = new S3FileSystemProvider();
 		Assertions.assertTrue(JunitHelper.tryCall(() -> fileSystemProvider.isSameFile(path1,
 																					  path2)));
@@ -352,8 +348,8 @@ class S3FileSystemProviderTest
 	@Test
 	void getFileStoreTest(@Mock BucketFileSystem fileSystem, @Mock FileStore fileStore)
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
 		var fileSystemProvider = new S3FileSystemProvider();
 		Assertions.assertEquals(fileStore,
 								JunitHelper.tryCall(() -> fileSystemProvider.getFileStore(path)));
@@ -373,8 +369,8 @@ class S3FileSystemProviderTest
 										  @Mock AwsFacade awsFacade)
 	{
 		initializePath(fileSystem, fileStore, awsFacade);
-		when(awsFacade.objectMetadata(Mockito.anyString(),
-									  Mockito.anyString())).thenThrow(NoSuchKeyException.class);
+		Mockito.when(awsFacade.objectMetadata(Mockito.anyString(), Mockito.anyString()))
+			   .thenThrow(NoSuchKeyException.class);
 		var fileSystemProvider = new S3FileSystemProvider();
 		Assertions.assertThrows(NoSuchFileException.class,
 								() -> fileSystemProvider.checkAccess(path));
@@ -446,8 +442,8 @@ class S3FileSystemProviderTest
 		try (var mock = Mockito.mockStatic(LazyReference.class))
 		{
 			mock.when(() -> LazyReference.of(Mockito.any())).thenReturn(reference);
-			when(reference.get()).thenReturn(connector);
-			var awsFacade = spy(AwsFacade.create(awsRecord));
+			Mockito.when(reference.get()).thenReturn(connector);
+			var awsFacade = Mockito.spy(AwsFacade.create(awsRecord));
 			initializePath(fileSystem, fileStore, awsFacade);
 			var fileSystemProvider = new S3FileSystemProvider();
 			Assertions.assertDoesNotThrow(() -> fileSystemProvider.readAttributes(path,
@@ -475,13 +471,13 @@ class S3FileSystemProviderTest
 	void closeFileSystemTest(@Mock AwsFacade awsFacade, @Mock AwsRecord awsRecord)
 		throws IOException
 	{
-		when(awsFacade.awsRecord()).thenReturn(awsRecord);
-		when(awsRecord.endpoint()).thenReturn(Optional.empty());
+		Mockito.when(awsFacade.awsRecord()).thenReturn(awsRecord);
+		Mockito.when(awsRecord.endpoint()).thenReturn(Optional.empty());
 		var fileSystemProvider = new S3FileSystemProvider();
-		try (var fileSystem = mock(BucketFileSystem.class))
+		try (var fileSystem = Mockito.mock(BucketFileSystem.class))
 		{
-			when(fileSystem.bucketName()).thenReturn(BUCKET_NAME);
-			when(fileSystem.awsFacade()).thenReturn(awsFacade);
+			Mockito.when(fileSystem.bucketName()).thenReturn(BUCKET_NAME);
+			Mockito.when(fileSystem.awsFacade()).thenReturn(awsFacade);
 			fileSystemsCache.put(new BucketRecord(Optional.empty(), BUCKET_NAME), fileSystem);
 			facadesCache.put(awsRecord, awsFacade);
 			fileSystemProvider.closeFileSystem(fileSystem);
@@ -495,16 +491,16 @@ class S3FileSystemProviderTest
 												  @Mock AwsRecord awsRecord)
 		throws IOException
 	{
-		when(awsFacade.awsRecord()).thenReturn(awsRecord);
-		when(awsRecord.endpoint()).thenReturn(Optional.empty());
+		Mockito.when(awsFacade.awsRecord()).thenReturn(awsRecord);
+		Mockito.when(awsRecord.endpoint()).thenReturn(Optional.empty());
 		var fileSystemProvider = new S3FileSystemProvider();
-		try (var fileSystem1 = mock(BucketFileSystem.class);
-			 var fileSystem2 = mock(BucketFileSystem.class))
+		try (var fileSystem1 = Mockito.mock(BucketFileSystem.class);
+			 var fileSystem2 = Mockito.mock(BucketFileSystem.class))
 		{
 			var bucketName1 = "bucket";
-			when(fileSystem1.bucketName()).thenReturn(bucketName1);
+			Mockito.when(fileSystem1.bucketName()).thenReturn(bucketName1);
 			Stream.of(fileSystem1, fileSystem2)
-				  .forEach(item -> when(item.awsFacade()).thenReturn(awsFacade));
+				  .forEach(item -> Mockito.when(item.awsFacade()).thenReturn(awsFacade));
 			fileSystemsCache.put(new BucketRecord(Optional.empty(), bucketName1), fileSystem1);
 			fileSystemsCache.put(new BucketRecord(Optional.empty(), BUCKET_NAME), fileSystem2);
 			facadesCache.put(awsRecord, awsFacade);
@@ -519,13 +515,13 @@ class S3FileSystemProviderTest
 	void isFileSystemOpenTest(@Mock AwsFacade awsFacade, @Mock AwsRecord awsRecord)
 		throws IOException
 	{
-		when(awsFacade.awsRecord()).thenReturn(awsRecord);
-		when(awsRecord.endpoint()).thenReturn(Optional.empty());
+		Mockito.when(awsFacade.awsRecord()).thenReturn(awsRecord);
+		Mockito.when(awsRecord.endpoint()).thenReturn(Optional.empty());
 		var fileSystemProvider = new S3FileSystemProvider();
-		try (var fileSystem = mock(BucketFileSystem.class))
+		try (var fileSystem = Mockito.mock(BucketFileSystem.class))
 		{
-			when(fileSystem.bucketName()).thenReturn(BUCKET_NAME);
-			when(fileSystem.awsFacade()).thenReturn(awsFacade);
+			Mockito.when(fileSystem.bucketName()).thenReturn(BUCKET_NAME);
+			Mockito.when(fileSystem.awsFacade()).thenReturn(awsFacade);
 			fileSystemsCache.put(new BucketRecord(Optional.empty(), BUCKET_NAME), fileSystem);
 			facadesCache.put(awsRecord, awsFacade);
 			Assertions.assertTrue(fileSystemProvider.isFileSystemOpen(fileSystem));
@@ -536,36 +532,36 @@ class S3FileSystemProviderTest
 	void isFileSystemClosedTest(@Mock AwsFacade awsFacade, @Mock AwsRecord awsRecord)
 		throws IOException
 	{
-		when(awsFacade.awsRecord()).thenReturn(awsRecord);
-		when(awsRecord.endpoint()).thenReturn(Optional.empty());
+		Mockito.when(awsFacade.awsRecord()).thenReturn(awsRecord);
+		Mockito.when(awsRecord.endpoint()).thenReturn(Optional.empty());
 		var fileSystemProvider = new S3FileSystemProvider();
-		try (var fileSystem = mock(BucketFileSystem.class))
+		try (var fileSystem = Mockito.mock(BucketFileSystem.class))
 		{
-			when(fileSystem.bucketName()).thenReturn(BUCKET_NAME);
-			when(fileSystem.awsFacade()).thenReturn(awsFacade);
+			Mockito.when(fileSystem.bucketName()).thenReturn(BUCKET_NAME);
+			Mockito.when(fileSystem.awsFacade()).thenReturn(awsFacade);
 			Assertions.assertFalse(fileSystemProvider.isFileSystemOpen(fileSystem));
 		}
 	}
 
 	private void initializeBucketDescriptor(BucketDescriptor bucketDescriptor, Context context)
 	{
-		when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
+		Mockito.when(bucketDescriptor.bucketKey()).thenReturn(bucketKey);
 		Mockito.lenient().when(connectorKey.credentials()).thenReturn(CREDENTIALS);
-		when(bucketDescriptor.connectorKey()).thenReturn(connectorKey);
+		Mockito.when(bucketDescriptor.connectorKey()).thenReturn(connectorKey);
 	}
 
 	private void initializeFileSystem(BucketFileSystem fileSystem, Context context)
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenReturn(path);
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenReturn(path);
 	}
 
 	private void initializePath(BucketFileSystem fileSystem,
 								BucketFileStore fileStore,
 								AwsFacade awsFacade)
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.awsFacade()).thenReturn(awsFacade);
-		when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
-		when(fileStore.name()).thenReturn("bucket-name");
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.awsFacade()).thenReturn(awsFacade);
+		Mockito.when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
+		Mockito.when(fileStore.name()).thenReturn("bucket-name");
 	}
 }

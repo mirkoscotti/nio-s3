@@ -1,9 +1,5 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.List;
@@ -37,18 +33,18 @@ class ResourceRegistryTest
 		var list = JunitHelper.findFieldValueByType(registry, List.class);
 		list.add(new AtomicReference<>(closeable));
 		registry.close();
-		verify(closeable, Mockito.atLeastOnce()).close();
+		Mockito.verify(closeable, Mockito.atLeastOnce()).close();
 	}
 
 	@Test
 	void closeFailedTest(@Mock Closeable otherCloseable) throws Exception
 	{
 		var registry = new ResourceRegistry();
-		doThrow(IOException.class).when(otherCloseable).close();
+		Mockito.doThrow(IOException.class).when(otherCloseable).close();
 		var list = JunitHelper.findFieldValueByType(registry, List.class);
 		list.add(new AtomicReference<>(otherCloseable));
 		list.add(new AtomicReference<>(closeable));
 		Assertions.assertThrows(IOException.class, registry::close);
-		verify(closeable, never()).close();
+		Mockito.verify(closeable, Mockito.never()).close();
 	}
 }

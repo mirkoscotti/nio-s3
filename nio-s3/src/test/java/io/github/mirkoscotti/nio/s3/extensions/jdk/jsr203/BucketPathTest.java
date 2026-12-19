@@ -1,7 +1,5 @@
 package io.github.mirkoscotti.nio.s3.extensions.jdk.jsr203;
 
-import static org.mockito.Mockito.when;
-
 import java.lang.reflect.Field;
 import java.nio.file.FileStore;
 import java.nio.file.FileSystem;
@@ -152,7 +150,7 @@ class BucketPathTest
 	@Test
 	void getFileNameTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		var expected = ABSOLUTE_PATH.substring(ABSOLUTE_PATH.lastIndexOf('/') + 1);
 		var fileName = bucketPath.getFileName();
@@ -164,8 +162,8 @@ class BucketPathTest
 	@Test
 	void getParentTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
-		when(fileSystem.getRootDirectories()).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getRootDirectories()).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		var expected = ABSOLUTE_PATH.substring(1, ABSOLUTE_PATH.lastIndexOf('/') + 1);
 		var parent = bucketPath.getParent();
@@ -199,7 +197,7 @@ class BucketPathTest
 	@Test
 	void getNameTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		var name = bucketPath.getName(0);
 		var result = findValue("objectKey", name).orElseGet(Assertions::fail);
@@ -253,7 +251,7 @@ class BucketPathTest
 	@Test
 	void doesNotStartWithTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		Assertions.assertFalse(bucketPath.startsWith(RELATIVE_PATH));
 	}
@@ -268,7 +266,7 @@ class BucketPathTest
 	@Test
 	void startsWithLongerPathTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		Assertions.assertFalse(bucketPath.startsWith(ABSOLUTE_PATH.concat("/more")));
 	}
@@ -276,7 +274,7 @@ class BucketPathTest
 	@Test
 	void startsWithPathFromDifferentFileSystemTest(@Mock Path path, @Mock FileSystem fileSystem)
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
 		var bucketPath = new BucketPath(this.fileSystem, ABSOLUTE_PATH);
 		Assertions.assertFalse(bucketPath.startsWith(path));
 	}
@@ -284,7 +282,7 @@ class BucketPathTest
 	@Test
 	void startsWithTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		Assertions.assertTrue(bucketPath.startsWith(ABSOLUTE));
 	}
@@ -292,7 +290,7 @@ class BucketPathTest
 	@Test
 	void doesNotEndWithTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		Assertions.assertFalse(bucketPath.endsWith(RELATIVE_PATH));
 	}
@@ -307,7 +305,7 @@ class BucketPathTest
 	@Test
 	void endsWithLongerPathTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		Assertions.assertFalse(bucketPath.endsWith("/more".concat(ABSOLUTE_PATH)));
 	}
@@ -315,7 +313,7 @@ class BucketPathTest
 	@Test
 	void endsWithPathFromDifferentFileSystemTest(@Mock Path path, @Mock FileSystem fileSystem)
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
 		var bucketPath = new BucketPath(this.fileSystem, ABSOLUTE_PATH);
 		Assertions.assertFalse(bucketPath.endsWith(path));
 	}
@@ -323,7 +321,7 @@ class BucketPathTest
 	@Test
 	void endsWithTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		Assertions.assertTrue(bucketPath.endsWith(PATH));
 	}
@@ -331,7 +329,7 @@ class BucketPathTest
 	@Test
 	void normalizeRelativePathTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, RELATIVE_PATH);
 		var normalizedPath = bucketPath.normalize();
 		var expected = findValue("objectKey", bucketPath).orElseGet(Assertions::fail);
@@ -342,7 +340,7 @@ class BucketPathTest
 	@Test
 	void normalizeAbsolutePathTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		var normalizedPath = bucketPath.normalize();
 		var expected = findValue("objectKey", bucketPath).orElseGet(Assertions::fail);
@@ -353,7 +351,7 @@ class BucketPathTest
 	@Test
 	void normalizePathWithCurrentDirectoryTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, String.join("/./", ABSOLUTE, PATH));
 		var normalizedPath = bucketPath.normalize();
 		var expected = ABSOLUTE_PATH.substring(1);
@@ -364,7 +362,7 @@ class BucketPathTest
 	@Test
 	void normalizePathWithParentDirectoryTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, String.join("/../", ABSOLUTE, PATH));
 		var normalizedPath = bucketPath.normalize();
 		var expected = PATH;
@@ -375,7 +373,7 @@ class BucketPathTest
 	@Test
 	void normalizePathWithBackwardDirectoryTest()
 	{
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var path = ABSOLUTE_PATH.concat("/");
 		var bucketPath = new BucketPath(fileSystem, path);
 		var normalizedPath = bucketPath.normalize();
@@ -402,7 +400,7 @@ class BucketPathTest
 	void resolveWithBucketBathHavingDifferentFileSystemTest(@Mock BucketPath path,
 															@Mock BucketFileSystem fileSystem)
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
 		var bucketPath = new BucketPath(this.fileSystem, ABSOLUTE_PATH);
 		Assertions.assertThrows(IllegalArgumentException.class, () -> bucketPath.resolve(path));
 	}
@@ -494,10 +492,10 @@ class BucketPathTest
 	@Test
 	void toUriTest(@Mock FileSystemProvider fileSystemProvider, @Mock FileStore fileStore)
 	{
-		when(fileSystemProvider.getScheme()).thenReturn(S3);
-		when(fileStore.name()).thenReturn(TEST_BUCKET);
-		when(fileSystem.provider()).thenReturn(fileSystemProvider);
-		when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
+		Mockito.when(fileSystemProvider.getScheme()).thenReturn(S3);
+		Mockito.when(fileStore.name()).thenReturn(TEST_BUCKET);
+		Mockito.when(fileSystem.provider()).thenReturn(fileSystemProvider);
+		Mockito.when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		var uri = bucketPath.toUri();
 		Assertions.assertEquals(S3, uri.getScheme());
@@ -532,11 +530,11 @@ class BucketPathTest
 	void toRealNotExistingPathTest(@Mock FileSystemProvider fileSystemProvider,
 								   @Mock FileStore fileStore)
 	{
-		when(fileSystemProvider.exists(Mockito.any(Path.class))).thenReturn(false);
-		when(fileStore.name()).thenReturn(TEST_BUCKET);
-		when(fileSystem.provider()).thenReturn(fileSystemProvider);
-		when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystemProvider.exists(Mockito.any(Path.class))).thenReturn(false);
+		Mockito.when(fileStore.name()).thenReturn(TEST_BUCKET);
+		Mockito.when(fileSystem.provider()).thenReturn(fileSystemProvider);
+		Mockito.when(fileSystem.getFileStores()).thenReturn(List.of(fileStore));
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		Assertions.assertThrows(NoSuchFileException.class, bucketPath::toRealPath);
 	}
@@ -544,9 +542,9 @@ class BucketPathTest
 	@Test
 	void toRealPathTest(@Mock FileSystemProvider fileSystemProvider)
 	{
-		when(fileSystemProvider.exists(Mockito.any(Path.class))).thenReturn(true);
-		when(fileSystem.provider()).thenReturn(fileSystemProvider);
-		when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
+		Mockito.when(fileSystemProvider.exists(Mockito.any(Path.class))).thenReturn(true);
+		Mockito.when(fileSystem.provider()).thenReturn(fileSystemProvider);
+		Mockito.when(fileSystem.getPath(Mockito.anyString())).thenCallRealMethod();
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		var realPath = JunitHelper.tryCall(bucketPath::toRealPath);
 		var root = findValue("root", realPath);
@@ -696,7 +694,7 @@ class BucketPathTest
 	@Test
 	void equalsToDifferentPathTest(@Mock BucketPath path)
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
 		var bucketPath = new BucketPath(fileSystem, ABSOLUTE_PATH);
 		var result = bucketPath.equals(path);
 		Assertions.assertFalse(result);

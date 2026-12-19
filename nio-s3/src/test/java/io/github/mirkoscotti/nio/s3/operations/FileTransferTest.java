@@ -1,7 +1,5 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
-import static org.mockito.Mockito.when;
-
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -15,8 +13,11 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import software.amazon.awssdk.core.async.AsyncResponseTransformer;
+import software.amazon.awssdk.core.async.ResponsePublisher;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.transfer.s3.S3TransferManager;
 import software.amazon.awssdk.transfer.s3.model.CompletedCopy;
 import software.amazon.awssdk.transfer.s3.model.CompletedUpload;
@@ -54,12 +55,28 @@ class FileTransferTest
 	}
 
 	@Test
-	void trasferWithoutTargetClientTest()
+	@SuppressWarnings("unchecked")
+	void trasferWithoutTargetClientTest(@Mock S3TransferManager.Builder builder,
+										@Mock S3TransferManager transferManager,
+										@Mock ResponsePublisher<GetObjectResponse> publisher)
+		throws Exception
 	{
-		var fileTransfer = new FileTransfer(client, SOURCE_BUCKET, SOURCE_KEY);
-		var exception = Assertions.assertThrows(IOException.class,
-												() -> fileTransfer.transfer(null, null, null));
-		Assertions.assertInstanceOf(SdkClientException.class, exception.getCause());
+		// The source object is read through the mocked client
+		Mockito.when(client.getObject(Mockito.any(Consumer.class),
+									  Mockito.any(AsyncResponseTransformer.class)))
+			   .thenReturn(CompletableFuture.completedFuture(publisher));
+		Mockito.when(builder.s3Client(Mockito.any())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(transferManager);
+		Mockito.when(transferManager.upload(Mockito.any(Consumer.class)))
+			   .thenThrow(SdkClientException.class);
+		try (var mock = Mockito.mockStatic(S3TransferManager.class))
+		{
+			mock.when(S3TransferManager::builder).thenReturn(builder);
+			var fileTransfer = new FileTransfer(client, SOURCE_BUCKET, SOURCE_KEY);
+			var exception = Assertions.assertThrows(IOException.class,
+													() -> fileTransfer.transfer(null, null, null));
+			Assertions.assertInstanceOf(SdkClientException.class, exception.getCause());
+		}
 	}
 
 	@Test
@@ -90,14 +107,14 @@ class FileTransferTest
 													@Mock CompletableFuture<CompletedCopy> future)
 		throws Exception
 	{
-		when(builder.s3Client(Mockito.any(S3AsyncClient.class))).thenReturn(builder);
-		when(builder.build()).thenReturn(transferManager);
-		when(transferManager.copy(Mockito.any(Consumer.class))).thenReturn(copy);
-		when(copy.completionFuture()).thenReturn(future);
+		Mockito.when(builder.s3Client(Mockito.any(S3AsyncClient.class))).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(transferManager);
+		Mockito.when(transferManager.copy(Mockito.any(Consumer.class))).thenReturn(copy);
+		Mockito.when(copy.completionFuture()).thenReturn(future);
 		try (var mock = Mockito.mockStatic(S3TransferManager.class))
 		{
-			when(future.get(Mockito.anyLong(),
-							Mockito.any(TimeUnit.class))).thenThrow(InterruptedException.class);
+			Mockito.when(future.get(Mockito.anyLong(), Mockito.any(TimeUnit.class)))
+				   .thenThrow(InterruptedException.class);
 			mock.when(S3TransferManager::builder).thenReturn(builder);
 			var fileTransfer = new FileTransfer(client, SOURCE_BUCKET, SOURCE_KEY);
 			var exception = Assertions.assertThrows(IOException.class,
@@ -116,14 +133,14 @@ class FileTransferTest
 														 @Mock CompletableFuture<CompletedUpload> future)
 		throws Exception
 	{
-		when(builder.s3Client(Mockito.any(S3AsyncClient.class))).thenReturn(builder);
-		when(builder.build()).thenReturn(transferManager);
-		when(transferManager.upload(Mockito.any(Consumer.class))).thenReturn(upload);
-		when(upload.completionFuture()).thenReturn(future);
+		Mockito.when(builder.s3Client(Mockito.any(S3AsyncClient.class))).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(transferManager);
+		Mockito.when(transferManager.upload(Mockito.any(Consumer.class))).thenReturn(upload);
+		Mockito.when(upload.completionFuture()).thenReturn(future);
 		try (var mock = Mockito.mockStatic(S3TransferManager.class))
 		{
-			when(future.get(Mockito.anyLong(),
-							Mockito.any(TimeUnit.class))).thenThrow(InterruptedException.class);
+			Mockito.when(future.get(Mockito.anyLong(), Mockito.any(TimeUnit.class)))
+				   .thenThrow(InterruptedException.class);
 			mock.when(S3TransferManager::builder).thenReturn(builder);
 			var fileTransfer = new FileTransfer(client, TARGET_BUCKET, SOURCE_KEY);
 			var exception = Assertions.assertThrows(IOException.class,

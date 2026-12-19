@@ -1,9 +1,5 @@
 package io.github.mirkoscotti.nio.s3.functions;
 
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.io.IOException;
 
 import org.junit.jupiter.api.Assertions;
@@ -38,39 +34,40 @@ class TransformerTest<I, O>
 	@Test
 	void thenTest(@Mock Mapper<I, O> orMapper) throws IOException
 	{
-		when(condition.isSatisfied(Mockito.any())).thenReturn(true);
-		when(mapper.map(input)).thenReturn(output);
+		Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(true);
+		Mockito.when(mapper.map(input)).thenReturn(output);
 		var result = Transformer.<I, O>of(input).when(condition).then(mapper).orReturn(orMapper);
-		verify(mapper, Mockito.atLeastOnce()).map(input);
-		verify(orMapper, never()).map(Mockito.any());
+		Mockito.verify(mapper, Mockito.atLeastOnce()).map(input);
+		Mockito.verify(orMapper, Mockito.never()).map(Mockito.any());
 		Assertions.assertEquals(output, result);
 	}
 
 	@Test
 	void orReturnWhenNullTest(@Mock Mapper<I, O> orMapper) throws IOException
 	{
-		when(orMapper.map(input)).thenReturn(output);
+		Mockito.when(orMapper.map(input)).thenReturn(output);
 		var result = Transformer.<I, O>of(input).when(null).then(mapper).orReturn(orMapper);
-		verify(mapper, never()).map(Mockito.any());
-		verify(orMapper, Mockito.atLeastOnce()).map(Mockito.any());
+		Mockito.verify(mapper, Mockito.never()).map(Mockito.any());
+		Mockito.verify(orMapper, Mockito.atLeastOnce()).map(Mockito.any());
 		Assertions.assertEquals(output, result);
 	}
 
 	@Test
 	void orReturnTest(@Mock Mapper<I, O> orMapper, @Mock O fallback) throws IOException
 	{
-		when(condition.isSatisfied(Mockito.any())).thenReturn(false);
-		when(orMapper.map(input)).thenReturn(fallback);
+		Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(false);
+		Mockito.when(orMapper.map(input)).thenReturn(fallback);
 		var result = Transformer.<I, O>of(input).when(condition).then(mapper).orReturn(orMapper);
-		verify(mapper, never()).map(input);
-		verify(orMapper, Mockito.atLeastOnce()).map(Mockito.any());
+		Mockito.verify(mapper, Mockito.never()).map(input);
+		Mockito.verify(orMapper, Mockito.atLeastOnce()).map(Mockito.any());
 		Assertions.assertEquals(fallback, result);
 	}
 
 	@Test
 	void errorOnConditionTest()
 	{
-		JunitHelper.tryCall(() -> when(condition.isSatisfied(Mockito.any())).thenThrow(IOException.class));
+		JunitHelper.tryCall(() -> Mockito.when(condition.isSatisfied(Mockito.any()))
+										 .thenThrow(IOException.class));
 		var transformer = Transformer.<I, O>of(input).when(condition);
 		Assertions.assertThrows(IOException.class, () -> transformer.thenReturn(mapper));
 	}
@@ -78,8 +75,8 @@ class TransformerTest<I, O>
 	@Test
 	void errorOnMapperTest() throws IOException
 	{
-		when(condition.isSatisfied(Mockito.any())).thenReturn(true);
-		when(mapper.map(input)).thenThrow(IOException.class);
+		Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(true);
+		Mockito.when(mapper.map(input)).thenThrow(IOException.class);
 		var transformer = Transformer.<I, O>of(input).when(condition);
 		Assertions.assertThrows(IOException.class, () -> transformer.thenReturn(mapper));
 	}
@@ -87,26 +84,26 @@ class TransformerTest<I, O>
 	@Test
 	void thenReturnTrueTest() throws IOException
 	{
-		when(condition.isSatisfied(Mockito.any())).thenReturn(true);
-		when(mapper.map(input)).thenReturn(output);
+		Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(true);
+		Mockito.when(mapper.map(input)).thenReturn(output);
 		var result = Transformer.<I, O>of(input).when(condition).thenReturn(mapper);
-		verify(mapper, Mockito.atLeastOnce()).map(Mockito.any());
+		Mockito.verify(mapper, Mockito.atLeastOnce()).map(Mockito.any());
 		Assertions.assertEquals(output, result);
 	}
 
 	@Test
 	void thenReturnFalseTest() throws IOException
 	{
-		when(condition.isSatisfied(Mockito.any())).thenReturn(false);
+		Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(false);
 		var result = Transformer.<I, O>of(input).when(condition).thenReturn(mapper);
-		verify(mapper, never()).map(Mockito.any());
+		Mockito.verify(mapper, Mockito.never()).map(Mockito.any());
 		Assertions.assertNull(result);
 	}
 
 	@Test
 	void whenNotNullTest() throws IOException
 	{
-		when(mapper.map(input)).thenReturn(output);
+		Mockito.when(mapper.map(input)).thenReturn(output);
 		var result = Transformer.<I, O>of(input).whenNotNull().thenReturn(mapper);
 		Assertions.assertEquals(output, result);
 	}
@@ -114,7 +111,7 @@ class TransformerTest<I, O>
 	@Test
 	void orThrowTest(@Mock Exception exception) throws IOException
 	{
-		when(condition.isSatisfied(Mockito.any())).thenReturn(false);
+		Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(false);
 		var transformer = Transformer.<I, O>of(input).when(condition).then(mapper);
 		Assertions.assertThrows(Exception.class, () -> transformer.orThrow(() -> exception));
 	}

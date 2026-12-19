@@ -49,10 +49,10 @@ jobs:
               "password": "${{ secrets.CENTRAL_PASSWORD }}"
             }]
       - name: Verify Build
-        run: mvn clean verify -DskipTests -Pmaven-central
+        run: mvn clean verify -DskipTests -DskipITs -Pmaven-central
         env: 
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
       - name: Deploy to Maven Central
-        run: mvn deploy -Pmaven-central -DskipTests
+        run: mvn deploy -DskipTests -DskipITs -Pmaven-central
         env: 
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

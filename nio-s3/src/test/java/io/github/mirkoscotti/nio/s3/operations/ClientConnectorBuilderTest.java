@@ -1,8 +1,5 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-
 import java.net.URI;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -37,28 +34,28 @@ class ClientConnectorBuilderTest
 		var mockSettings = Mockito.withSettings()
 								  .useConstructor(clientBuilder)
 								  .defaultAnswer(Mockito.CALLS_REAL_METHODS);
-		builder = mock(ClientConnectorBuilder.class, mockSettings);
+		builder = Mockito.mock(ClientConnectorBuilder.class, mockSettings);
 	}
 
 	@Test
 	void withEndpointTest(@Mock URI uri)
 	{
 		builder.withEndpoint(uri);
-		verify(clientBuilder, Mockito.atLeastOnce()).endpointOverride(uri);
+		Mockito.verify(clientBuilder, Mockito.atLeastOnce()).endpointOverride(uri);
 	}
 
 	@Test
 	void withRegionTest()
 	{
 		builder.withRegion("region");
-		verify(clientBuilder, Mockito.atLeastOnce()).region(Mockito.any(Region.class));
+		Mockito.verify(clientBuilder, Mockito.atLeastOnce()).region(Mockito.any(Region.class));
 	}
 
 	@Test
 	void withCredentialsTest()
 	{
 		builder.withCredentials("access-key", "secret-key");
-		verify(clientBuilder,
-			   Mockito.atLeastOnce()).credentialsProvider(Mockito.any(AwsCredentialsProvider.class));
+		Mockito.verify(clientBuilder, Mockito.atLeastOnce())
+			   .credentialsProvider(Mockito.any(AwsCredentialsProvider.class));
 	}
 }

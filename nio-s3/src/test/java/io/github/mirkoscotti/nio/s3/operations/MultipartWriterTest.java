@@ -1,7 +1,5 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
-import static org.mockito.Mockito.when;
-
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -65,15 +63,17 @@ class MultipartWriterTest
 								 @Mock CompletableFuture<CompletedPart> partFuture)
 		throws Exception
 	{
-		when(client.createMultipartUpload(Mockito.any(Consumer.class))).thenReturn(CompletableFuture.completedFuture(createMultipartUploadResponse));
-		when(createMultipartUploadResponse.uploadId()).thenReturn(UPLOAD_ID);
-		when(client.uploadPart(Mockito.any(Consumer.class),
-							   Mockito.any(AsyncRequestBody.class))).thenReturn(uploadFuture);
-		when(uploadFuture.thenApply(Mockito.any(Function.class))).thenReturn(partFuture);
+		Mockito.when(client.createMultipartUpload(Mockito.any(Consumer.class)))
+			   .thenReturn(CompletableFuture.completedFuture(createMultipartUploadResponse));
+		Mockito.when(createMultipartUploadResponse.uploadId()).thenReturn(UPLOAD_ID);
+		Mockito.when(client.uploadPart(Mockito.any(Consumer.class),
+									   Mockito.any(AsyncRequestBody.class)))
+			   .thenReturn(uploadFuture);
+		Mockito.when(uploadFuture.thenApply(Mockito.any(Function.class))).thenReturn(partFuture);
 		try (var writer = new MultipartWriter(client, BUCKET, KEY))
 		{
-			when(partFuture.get(Mockito.anyLong(),
-								Mockito.any(TimeUnit.class))).thenThrow(TimeoutException.class);
+			Mockito.when(partFuture.get(Mockito.anyLong(), Mockito.any(TimeUnit.class)))
+				   .thenThrow(TimeoutException.class);
 			var buffer = new byte[0];
 			var exception = Assertions.assertThrows(IllegalStateException.class,
 													() -> writer.write(buffer));
@@ -88,15 +88,17 @@ class MultipartWriterTest
 											  @Mock CompletableFuture<CompletedPart> partFuture)
 		throws Exception
 	{
-		when(client.createMultipartUpload(Mockito.any(Consumer.class))).thenReturn(CompletableFuture.completedFuture(createMultipartUploadResponse));
-		when(createMultipartUploadResponse.uploadId()).thenReturn(UPLOAD_ID);
-		when(client.uploadPart(Mockito.any(Consumer.class),
-							   Mockito.any(AsyncRequestBody.class))).thenReturn(uploadFuture);
-		when(uploadFuture.thenApply(Mockito.any(Function.class))).thenReturn(partFuture);
+		Mockito.when(client.createMultipartUpload(Mockito.any(Consumer.class)))
+			   .thenReturn(CompletableFuture.completedFuture(createMultipartUploadResponse));
+		Mockito.when(createMultipartUploadResponse.uploadId()).thenReturn(UPLOAD_ID);
+		Mockito.when(client.uploadPart(Mockito.any(Consumer.class),
+									   Mockito.any(AsyncRequestBody.class)))
+			   .thenReturn(uploadFuture);
+		Mockito.when(uploadFuture.thenApply(Mockito.any(Function.class))).thenReturn(partFuture);
 		try (var writer = new MultipartWriter(client, BUCKET, KEY))
 		{
-			when(partFuture.get(Mockito.anyLong(),
-								Mockito.any(TimeUnit.class))).thenThrow(InterruptedException.class);
+			Mockito.when(partFuture.get(Mockito.anyLong(), Mockito.any(TimeUnit.class)))
+				   .thenThrow(InterruptedException.class);
 			var buffer = new byte[0];
 			var exception = Assertions.assertThrows(IllegalStateException.class,
 													() -> writer.write(buffer));
@@ -109,8 +111,9 @@ class MultipartWriterTest
 	void failedCloseTest(@Mock CreateMultipartUploadResponse createMultipartUploadResponse,
 						 @Mock CompleteMultipartUploadResponse completeMultipartUploadResponse)
 	{
-		when(client.createMultipartUpload(Mockito.any(Consumer.class))).thenReturn(CompletableFuture.completedFuture(createMultipartUploadResponse));
-		when(createMultipartUploadResponse.uploadId()).thenReturn(UPLOAD_ID);
+		Mockito.when(client.createMultipartUpload(Mockito.any(Consumer.class)))
+			   .thenReturn(CompletableFuture.completedFuture(createMultipartUploadResponse));
+		Mockito.when(createMultipartUploadResponse.uploadId()).thenReturn(UPLOAD_ID);
 		try (var writer = new MultipartWriter(client, BUCKET, KEY))
 		{
 			// Nothing to do
@@ -135,29 +138,33 @@ class MultipartWriterTest
 						 @Mock AwsErrorDetails awsErrorDetails,
 						 @Mock ErrorCode errorCode)
 	{
-		when(client.createMultipartUpload(Mockito.any(Consumer.class))).thenReturn(CompletableFuture.completedFuture(createMultipartUploadResponse));
-		when(createMultipartUploadResponse.uploadId()).thenReturn(UPLOAD_ID);
-		when(client.uploadPart(Mockito.any(Consumer.class),
-							   Mockito.any(AsyncRequestBody.class))).thenReturn(uploadFuture);
-		when(uploadFuture.thenApply(Mockito.any(Function.class))).thenReturn(partFuture);
-		when(client.completeMultipartUpload(Mockito.any(Consumer.class))).thenReturn(completeFuture);
-		when(client.abortMultipartUpload(Mockito.any(Consumer.class))).thenReturn(abortFuture);
-		when(executionException.getCause()).thenReturn(awsServiceException);
-		when(awsServiceException.awsErrorDetails()).thenReturn(awsErrorDetails);
+		Mockito.when(client.createMultipartUpload(Mockito.any(Consumer.class)))
+			   .thenReturn(CompletableFuture.completedFuture(createMultipartUploadResponse));
+		Mockito.when(createMultipartUploadResponse.uploadId()).thenReturn(UPLOAD_ID);
+		Mockito.when(client.uploadPart(Mockito.any(Consumer.class),
+									   Mockito.any(AsyncRequestBody.class)))
+			   .thenReturn(uploadFuture);
+		Mockito.when(uploadFuture.thenApply(Mockito.any(Function.class))).thenReturn(partFuture);
+		Mockito.when(client.completeMultipartUpload(Mockito.any(Consumer.class)))
+			   .thenReturn(completeFuture);
+		Mockito.when(client.abortMultipartUpload(Mockito.any(Consumer.class)))
+			   .thenReturn(abortFuture);
+		Mockito.when(executionException.getCause()).thenReturn(awsServiceException);
+		Mockito.when(awsServiceException.awsErrorDetails()).thenReturn(awsErrorDetails);
 		var exception = new RuntimeException();
-		when(errorCode.nioException(Mockito.any(String[].class))).thenReturn(exception);
+		Mockito.when(errorCode.nioException(Mockito.any(String[].class))).thenReturn(exception);
 		try (var errorMock = Mockito.mockStatic(ErrorCode.class))
 		{
 			errorMock.when(() -> ErrorCode.of(Mockito.nullable(AwsErrorDetails.class)))
 					 .thenReturn(Optional.of(errorCode));
 			try (var writer = new MultipartWriter(client, BUCKET, KEY))
 			{
-				when(partFuture.get(Mockito.anyLong(),
-									Mockito.any(TimeUnit.class))).thenReturn(completedPart);
-				when(completeFuture.get(Mockito.anyLong(),
-										Mockito.any(TimeUnit.class))).thenThrow(new ExecutionException(AwsServiceException.builder().build()));
-				when(abortFuture.get(Mockito.anyLong(),
-									 Mockito.any(TimeUnit.class))).thenThrow(executionException);
+				Mockito.when(partFuture.get(Mockito.anyLong(), Mockito.any(TimeUnit.class)))
+					   .thenReturn(completedPart);
+				Mockito.when(completeFuture.get(Mockito.anyLong(), Mockito.any(TimeUnit.class)))
+					   .thenThrow(new ExecutionException(AwsServiceException.builder().build()));
+				Mockito.when(abortFuture.get(Mockito.anyLong(), Mockito.any(TimeUnit.class)))
+					   .thenThrow(executionException);
 				writer.write(new byte[0]);
 			}
 			catch (Exception x)

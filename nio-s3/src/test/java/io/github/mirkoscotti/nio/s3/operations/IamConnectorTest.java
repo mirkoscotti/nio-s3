@@ -1,8 +1,5 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -34,13 +31,13 @@ class IamConnectorTest
 	void closeTest(@Mock IamAsyncClientBuilder builder, @Mock IamAsyncClient client)
 		throws IOException
 	{
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(IamAsyncClient.class))
 		{
 			mock.when(IamAsyncClient::builder).thenReturn(builder);
 			var connector = IamConnector.create().build();
 			connector.close();
-			verify(client, Mockito.atLeastOnce()).close();
+			Mockito.verify(client, Mockito.atLeastOnce()).close();
 		}
 	}
 
@@ -48,7 +45,7 @@ class IamConnectorTest
 	void hashCodeWithSameInstancesTest(@Mock IamAsyncClientBuilder builder,
 									   @Mock IamAsyncClient client)
 	{
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(IamAsyncClient.class))
 		{
 			mock.when(IamAsyncClient::builder).thenReturn(builder);
@@ -63,7 +60,7 @@ class IamConnectorTest
 											@Mock IamAsyncClient client1,
 											@Mock IamAsyncClient client2)
 	{
-		when(builder.build()).thenReturn(client1).thenReturn(client2);
+		Mockito.when(builder.build()).thenReturn(client1).thenReturn(client2);
 		try (var mock = Mockito.mockStatic(IamAsyncClient.class))
 		{
 			mock.when(IamAsyncClient::builder).thenReturn(builder);
@@ -76,7 +73,7 @@ class IamConnectorTest
 	@Test
 	void equalsToNullTest(@Mock IamAsyncClientBuilder builder, @Mock IamAsyncClient client)
 	{
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(IamAsyncClient.class))
 		{
 			mock.when(IamAsyncClient::builder).thenReturn(builder);
@@ -91,7 +88,7 @@ class IamConnectorTest
 									 @Mock IamAsyncClient client,
 									 @Mock Object object)
 	{
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(IamAsyncClient.class))
 		{
 			mock.when(IamAsyncClient::builder).thenReturn(builder);
@@ -106,7 +103,7 @@ class IamConnectorTest
 												  @Mock IamAsyncClient client1,
 												  @Mock IamAsyncClient client2)
 	{
-		when(builder.build()).thenReturn(client1).thenReturn(client2);
+		Mockito.when(builder.build()).thenReturn(client1).thenReturn(client2);
 		try (var mock = Mockito.mockStatic(IamAsyncClient.class))
 		{
 			mock.when(IamAsyncClient::builder).thenReturn(builder);
@@ -120,7 +117,7 @@ class IamConnectorTest
 	@Test
 	void equalsTest(@Mock IamAsyncClientBuilder builder, @Mock IamAsyncClient client)
 	{
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(IamAsyncClient.class))
 		{
 			mock.when(IamAsyncClient::builder).thenReturn(builder);
@@ -143,12 +140,13 @@ class IamConnectorTest
 							  @Mock SimulatePrincipalPolicyResponse response,
 							  @Mock EvaluationResult result)
 	{
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.build()).thenReturn(client);
 		@SuppressWarnings("unchecked")
 		Consumer<SimulatePrincipalPolicyRequest.Builder> consumer = Mockito.any(Consumer.class);
-		when(client.simulatePrincipalPolicy(consumer)).thenReturn(CompletableFuture.completedFuture(response));
-		when(response.evaluationResults()).thenReturn(List.of(result));
-		when(result.evalDecision()).thenReturn(PolicyEvaluationDecisionType.ALLOWED);
+		Mockito.when(client.simulatePrincipalPolicy(consumer))
+			   .thenReturn(CompletableFuture.completedFuture(response));
+		Mockito.when(response.evaluationResults()).thenReturn(List.of(result));
+		Mockito.when(result.evalDecision()).thenReturn(PolicyEvaluationDecisionType.ALLOWED);
 		try (var mock = Mockito.mockStatic(IamAsyncClient.class))
 		{
 			mock.when(IamAsyncClient::builder).thenReturn(builder);
@@ -169,12 +167,13 @@ class IamConnectorTest
 								   @Mock SimulatePrincipalPolicyResponse response,
 								   @Mock EvaluationResult result)
 	{
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.build()).thenReturn(client);
 		@SuppressWarnings("unchecked")
 		Consumer<SimulatePrincipalPolicyRequest.Builder> consumer = Mockito.any(Consumer.class);
-		when(client.simulatePrincipalPolicy(consumer)).thenReturn(CompletableFuture.completedFuture(response));
-		when(response.evaluationResults()).thenReturn(List.of(result));
-		when(result.evalDecision()).thenReturn(PolicyEvaluationDecisionType.ALLOWED);
+		Mockito.when(client.simulatePrincipalPolicy(consumer))
+			   .thenReturn(CompletableFuture.completedFuture(response));
+		Mockito.when(response.evaluationResults()).thenReturn(List.of(result));
+		Mockito.when(result.evalDecision()).thenReturn(PolicyEvaluationDecisionType.ALLOWED);
 		try (var mock = Mockito.mockStatic(IamAsyncClient.class))
 		{
 			mock.when(IamAsyncClient::builder).thenReturn(builder);

@@ -1,8 +1,5 @@
 package io.github.mirkoscotti.nio.s3.extensions.jdk.jsr203;
 
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.when;
-
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -53,8 +50,8 @@ class BucketSeekableByteChannelTest
 									 @Mock AwsFacade awsFacade)
 		throws IOException
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.awsFacade()).thenReturn(awsFacade);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.awsFacade()).thenReturn(awsFacade);
 		try (var mock = Mockito.mockConstruction(BucketReadableByteChannel.class,
 												 this::readableThrowsIoException))
 		{
@@ -67,8 +64,8 @@ class BucketSeekableByteChannelTest
 	void runtimeExceptionWhileClosingTest(@Mock BucketWritableByteChannel writableChannel)
 		throws IOException
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.provider()).thenReturn(fileSystemProvider);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.provider()).thenReturn(fileSystemProvider);
 		try (var mock = Mockito.mockConstruction(BucketWritableByteChannel.class,
 												 this::initializeWritable))
 		{
@@ -83,8 +80,8 @@ class BucketSeekableByteChannelTest
 								   @Mock AwsFacade awsFacade)
 		throws IOException
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.awsFacade()).thenReturn(awsFacade);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.awsFacade()).thenReturn(awsFacade);
 		try (var mock = Mockito.mockConstruction(BucketReadableByteChannel.class,
 												 this::readableThrowsException))
 		{
@@ -97,8 +94,8 @@ class BucketSeekableByteChannelTest
 	@Test
 	void unsupportedPositionTest(@Mock BucketWritableByteChannel writableChannel) throws IOException
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.provider()).thenReturn(fileSystemProvider);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.provider()).thenReturn(fileSystemProvider);
 		try (var mock = Mockito.mockConstruction(BucketWritableByteChannel.class);
 			 var channel = new BucketSeekableByteChannel(path, Set.of(StandardOpenOption.WRITE)))
 		{
@@ -110,8 +107,8 @@ class BucketSeekableByteChannelTest
 	void unsupportedPositionSettingTest(@Mock BucketWritableByteChannel writableChannel)
 		throws IOException
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.provider()).thenReturn(fileSystemProvider);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.provider()).thenReturn(fileSystemProvider);
 		try (var mock = Mockito.mockConstruction(BucketWritableByteChannel.class);
 			 var channel = new BucketSeekableByteChannel(path, Set.of(StandardOpenOption.WRITE)))
 		{
@@ -123,8 +120,8 @@ class BucketSeekableByteChannelTest
 	@Test
 	void unsupportedSizeTest(@Mock BucketWritableByteChannel writableChannel) throws IOException
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.provider()).thenReturn(fileSystemProvider);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.provider()).thenReturn(fileSystemProvider);
 		try (var mock = Mockito.mockConstruction(BucketWritableByteChannel.class);
 			 var channel = new BucketSeekableByteChannel(path, Set.of(StandardOpenOption.WRITE)))
 		{
@@ -138,8 +135,8 @@ class BucketSeekableByteChannelTest
 					  @Mock AwsFacade awsFacade)
 		throws IOException
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.awsFacade()).thenReturn(awsFacade);
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.awsFacade()).thenReturn(awsFacade);
 		try (var mock = Mockito.mockConstruction(BucketReadableByteChannel.class);
 			 var channel = new BucketSeekableByteChannel(path, Set.of()))
 		{
@@ -151,18 +148,18 @@ class BucketSeekableByteChannelTest
 	private void readableThrowsIoException(BucketReadableByteChannel mock, Context context)
 		throws IOException
 	{
-		doThrow(IOException.class).when(mock).close();
+		Mockito.doThrow(IOException.class).when(mock).close();
 	}
 
 	private void readableThrowsException(BucketReadableByteChannel mock, Context context)
 		throws IOException
 	{
-		doThrow(Exception.class).when(mock).close();
+		Mockito.doThrow(Exception.class).when(mock).close();
 	}
 
 	private void initializeWritable(BucketWritableByteChannel mock, Context context)
 		throws IOException
 	{
-		doThrow(RuntimeException.class).when(mock).close();
+		Mockito.doThrow(RuntimeException.class).when(mock).close();
 	}
 }

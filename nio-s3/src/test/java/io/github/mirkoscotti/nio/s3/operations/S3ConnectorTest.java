@@ -1,9 +1,5 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -51,14 +47,14 @@ class S3ConnectorTest
 	void closeTest(@Mock S3CrtAsyncClientBuilder builder, @Mock S3CrtAsyncClient client)
 		throws IOException
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			mock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
 			var connector = S3Connector.create().build();
 			connector.close();
-			verify(client, Mockito.atLeastOnce()).close();
+			Mockito.verify(client, Mockito.atLeastOnce()).close();
 		}
 	}
 
@@ -66,8 +62,8 @@ class S3ConnectorTest
 	void hashCodeWithSameInstancesTest(@Mock S3CrtAsyncClientBuilder builder,
 									   @Mock S3CrtAsyncClient client)
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			mock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
@@ -82,8 +78,8 @@ class S3ConnectorTest
 											@Mock S3CrtAsyncClient client1,
 											@Mock S3CrtAsyncClient client2)
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client1).thenReturn(client2);
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client1).thenReturn(client2);
 		try (var mock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			mock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
@@ -96,8 +92,8 @@ class S3ConnectorTest
 	@Test
 	void equalsToNullTest(@Mock S3CrtAsyncClientBuilder builder, @Mock S3CrtAsyncClient client)
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			mock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
@@ -112,8 +108,8 @@ class S3ConnectorTest
 									 @Mock S3CrtAsyncClient client,
 									 @Mock Object object)
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			mock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
@@ -128,8 +124,8 @@ class S3ConnectorTest
 												  @Mock S3CrtAsyncClient client1,
 												  @Mock S3CrtAsyncClient client2)
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client1).thenReturn(client2);
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client1).thenReturn(client2);
 		try (var mock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			mock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
@@ -143,8 +139,8 @@ class S3ConnectorTest
 	@Test
 	void equalsTest(@Mock S3CrtAsyncClientBuilder builder, @Mock S3CrtAsyncClient client)
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
 		try (var mock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			mock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
@@ -163,12 +159,13 @@ class S3ConnectorTest
 													 @Mock BucketDescriptor bucketDescriptor)
 		throws Exception
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
-		OngoingStubbing<CompletableFuture<CreateBucketResponse>> ongoingStubbing = when(client.createBucket(Mockito.any(Consumer.class)));
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
+		OngoingStubbing<CompletableFuture<CreateBucketResponse>> ongoingStubbing = Mockito.when(client.createBucket(Mockito.any(Consumer.class)));
 		ongoingStubbing.thenReturn(future);
-		doThrow(InterruptedException.class).when(future)
-										   .get(Mockito.anyLong(), Mockito.any(TimeUnit.class));
+		Mockito.doThrow(InterruptedException.class)
+			   .when(future)
+			   .get(Mockito.anyLong(), Mockito.any(TimeUnit.class));
 		try (var clientMock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			clientMock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
@@ -187,12 +184,13 @@ class S3ConnectorTest
 												 @Mock BucketDescriptor bucketDescriptor)
 		throws Exception
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
-		OngoingStubbing<CompletableFuture<CreateBucketResponse>> ongoingStubbing = when(client.createBucket(Mockito.any(Consumer.class)));
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
+		OngoingStubbing<CompletableFuture<CreateBucketResponse>> ongoingStubbing = Mockito.when(client.createBucket(Mockito.any(Consumer.class)));
 		ongoingStubbing.thenReturn(future);
-		doThrow(TimeoutException.class).when(future)
-									   .get(Mockito.anyLong(), Mockito.any(TimeUnit.class));
+		Mockito.doThrow(TimeoutException.class)
+			   .when(future)
+			   .get(Mockito.anyLong(), Mockito.any(TimeUnit.class));
 		try (var clientMock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			clientMock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
@@ -210,13 +208,13 @@ class S3ConnectorTest
 												   @Mock BucketDescriptor bucketDescriptor)
 		throws Exception
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
-		OngoingStubbing<CompletableFuture<CreateBucketResponse>> ongoingStubbing = when(client.createBucket(Mockito.any(Consumer.class)));
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
+		OngoingStubbing<CompletableFuture<CreateBucketResponse>> ongoingStubbing = Mockito.when(client.createBucket(Mockito.any(Consumer.class)));
 		ongoingStubbing.thenReturn(future);
-		doThrow(new ExecutionException(new CrtRuntimeException("Failure"))).when(future)
-																		   .get(Mockito.anyLong(),
-																				Mockito.any(TimeUnit.class));
+		Mockito.doThrow(new ExecutionException(new CrtRuntimeException("Failure")))
+			   .when(future)
+			   .get(Mockito.anyLong(), Mockito.any(TimeUnit.class));
 		try (var clientMock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			clientMock.when(S3AsyncClient::crtBuilder).thenReturn(builder);
@@ -232,12 +230,13 @@ class S3ConnectorTest
 													   @Mock GetBucketPolicyResponse getBucketPolicyResponse,
 													   @Mock Jsonb jsonb)
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
 		var future = CompletableFuture.<GetBucketPolicyResponse>completedFuture(getBucketPolicyResponse);
-		when(client.getBucketPolicy(Mockito.any(Consumer.class))).thenReturn(future);
-		when(getBucketPolicyResponse.policy()).thenReturn(POLICY);
-		when(jsonb.fromJson(Mockito.anyString(), Mockito.any())).thenThrow(JsonbException.class);
+		Mockito.when(client.getBucketPolicy(Mockito.any(Consumer.class))).thenReturn(future);
+		Mockito.when(getBucketPolicyResponse.policy()).thenReturn(POLICY);
+		Mockito.when(jsonb.fromJson(Mockito.anyString(), Mockito.any()))
+			   .thenThrow(JsonbException.class);
 		try (var clientMock = Mockito.mockStatic(S3AsyncClient.class);
 			 var jsonbMock = Mockito.mockStatic(JsonbBuilder.class))
 		{
@@ -255,13 +254,13 @@ class S3ConnectorTest
 										   @Mock AwsErrorDetails awsErrorDetails,
 										   @Mock S3Exception s3Exception)
 	{
-		when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
-		when(builder.build()).thenReturn(client);
-		when(s3Exception.awsErrorDetails()).thenReturn(awsErrorDetails);
-		when(awsErrorDetails.errorCode()).thenReturn("Some error");
+		Mockito.when(builder.crossRegionAccessEnabled(Mockito.anyBoolean())).thenReturn(builder);
+		Mockito.when(builder.build()).thenReturn(client);
+		Mockito.when(s3Exception.awsErrorDetails()).thenReturn(awsErrorDetails);
+		Mockito.when(awsErrorDetails.errorCode()).thenReturn("Some error");
 		var future = new CompletableFuture<GetBucketPolicyResponse>();
 		future.completeExceptionally(s3Exception);
-		when(client.getBucketPolicy(Mockito.any(Consumer.class))).thenReturn(future);
+		Mockito.when(client.getBucketPolicy(Mockito.any(Consumer.class))).thenReturn(future);
 		try (var clientMock = Mockito.mockStatic(S3AsyncClient.class))
 		{
 			clientMock.when(S3AsyncClient::crtBuilder).thenReturn(builder);

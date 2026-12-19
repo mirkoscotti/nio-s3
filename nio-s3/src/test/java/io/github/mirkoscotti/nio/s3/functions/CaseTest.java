@@ -1,10 +1,5 @@
 package io.github.mirkoscotti.nio.s3.functions;
 
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.io.IOException;
 
 import org.junit.jupiter.api.Assertions;
@@ -36,33 +31,34 @@ class CaseTest<T>
 	@Test
 	void thenTest(@Mock Handler<T> otherwise) throws IOException
 	{
-		when(condition.isSatisfied(Mockito.any())).thenReturn(true);
+		Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(true);
 		Case.of(object).when(condition).then(handler).otherwise(otherwise);
-		verify(handler, Mockito.atLeastOnce()).handle(Mockito.any());
-		verify(otherwise, never()).handle(Mockito.any());
+		Mockito.verify(handler, Mockito.atLeastOnce()).handle(Mockito.any());
+		Mockito.verify(otherwise, Mockito.never()).handle(Mockito.any());
 	}
 
 	@Test
 	void otherwiseWhenNullTest(@Mock Handler<T> otherwise) throws IOException
 	{
 		Case.of(object).when(null).then(handler).otherwise(otherwise);
-		verify(handler, never()).handle(Mockito.any());
-		verify(otherwise, Mockito.atLeastOnce()).handle(Mockito.any());
+		Mockito.verify(handler, Mockito.never()).handle(Mockito.any());
+		Mockito.verify(otherwise, Mockito.atLeastOnce()).handle(Mockito.any());
 	}
 
 	@Test
 	void otherwiseTest(@Mock Handler<T> otherwise) throws IOException
 	{
-		when(condition.isSatisfied(Mockito.any())).thenReturn(false);
+		Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(false);
 		Case.of(object).when(condition).then(handler).otherwise(otherwise);
-		verify(handler, never()).handle(Mockito.any());
-		verify(otherwise, Mockito.atLeastOnce()).handle(Mockito.any());
+		Mockito.verify(handler, Mockito.never()).handle(Mockito.any());
+		Mockito.verify(otherwise, Mockito.atLeastOnce()).handle(Mockito.any());
 	}
 
 	@Test
 	void errorOnConditionTest()
 	{
-		JunitHelper.tryCall(() -> when(condition.isSatisfied(Mockito.any())).thenThrow(IOException.class));
+		JunitHelper.tryCall(() -> Mockito.when(condition.isSatisfied(Mockito.any()))
+										 .thenThrow(IOException.class));
 		var caseInstance = Case.of(object).when(condition);
 		Assertions.assertThrows(IOException.class, () -> caseInstance.thenHandle(handler));
 	}
@@ -70,8 +66,8 @@ class CaseTest<T>
 	@Test
 	void errorOnHandlerTest() throws IOException
 	{
-		when(condition.isSatisfied(Mockito.any())).thenReturn(true);
-		doThrow(IOException.class).when(handler).handle(Mockito.any());
+		Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(true);
+		Mockito.doThrow(IOException.class).when(handler).handle(Mockito.any());
 		var caseInstance = Case.of(object).when(condition);
 		Assertions.assertThrows(IOException.class, () -> caseInstance.thenHandle(handler));
 	}
@@ -81,11 +77,11 @@ class CaseTest<T>
 	{
 		try (var mock = Mockito.mockStatic(Handler.class))
 		{
-			when(condition.isSatisfied(Mockito.any())).thenReturn(true);
+			Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(true);
 			mock.when(Handler::doNothing).thenReturn(otherwise);
 			Case.of(object).when(condition).thenHandle(handler);
-			verify(handler, Mockito.atLeastOnce()).handle(Mockito.any());
-			verify(otherwise, never()).handle(Mockito.any());
+			Mockito.verify(handler, Mockito.atLeastOnce()).handle(Mockito.any());
+			Mockito.verify(otherwise, Mockito.never()).handle(Mockito.any());
 		}
 	}
 
@@ -94,11 +90,11 @@ class CaseTest<T>
 	{
 		try (var mock = Mockito.mockStatic(Handler.class))
 		{
-			when(condition.isSatisfied(Mockito.any())).thenReturn(false);
+			Mockito.when(condition.isSatisfied(Mockito.any())).thenReturn(false);
 			mock.when(Handler::doNothing).thenReturn(otherwise);
 			Case.of(object).when(condition).thenHandle(handler);
-			verify(handler, never()).handle(Mockito.any());
-			verify(otherwise, Mockito.atLeastOnce()).handle(Mockito.any());
+			Mockito.verify(handler, Mockito.never()).handle(Mockito.any());
+			Mockito.verify(otherwise, Mockito.atLeastOnce()).handle(Mockito.any());
 		}
 	}
 }

@@ -1,9 +1,5 @@
 package io.github.mirkoscotti.nio.s3.functions;
 
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
@@ -34,7 +30,7 @@ class TryTest
 	@Test
 	<T> void tryWithoutCatchAndFinallyTest(@Mock Callable<T> tryCallable) throws Exception
 	{
-		when(tryCallable.call()).thenThrow(Exception.class);
+		Mockito.when(tryCallable.call()).thenThrow(Exception.class);
 		var tryStatement = Try.to(tryCallable);
 		Assertions.assertThrows(IllegalStateException.class, tryStatement::run);
 	}
@@ -44,11 +40,11 @@ class TryTest
 		throws Exception
 	{
 		var tryStatement = Try.to(tryCallable).onFinally(finallyCallable);
-		verify(tryCallable, never()).call();
-		verify(finallyCallable, never()).call();
+		Mockito.verify(tryCallable, Mockito.never()).call();
+		Mockito.verify(finallyCallable, Mockito.never()).call();
 		tryStatement.run();
-		verify(tryCallable, Mockito.atLeastOnce()).call();
-		verify(finallyCallable, Mockito.atLeastOnce()).call();
+		Mockito.verify(tryCallable, Mockito.atLeastOnce()).call();
+		Mockito.verify(finallyCallable, Mockito.atLeastOnce()).call();
 	}
 
 	@Test
@@ -57,11 +53,11 @@ class TryTest
 										   @Mock Callable<Void> finallyCallable)
 		throws Exception
 	{
-		when(tryCallable.call()).thenThrow(Exception.class);
-		when(finallyCallable.call()).thenThrow(Exception.class);
+		Mockito.when(tryCallable.call()).thenThrow(Exception.class);
+		Mockito.when(finallyCallable.call()).thenThrow(Exception.class);
 		Try.to(tryCallable).onCatch(catchConsumer).onFinally(finallyCallable).run();
-		verify(tryCallable, Mockito.atLeastOnce()).call();
-		verify(catchConsumer, Mockito.atLeastOnce()).accept(Mockito.any(Exception.class));
-		verify(finallyCallable, Mockito.atLeastOnce()).call();
+		Mockito.verify(tryCallable, Mockito.atLeastOnce()).call();
+		Mockito.verify(catchConsumer, Mockito.atLeastOnce()).accept(Mockito.any(Exception.class));
+		Mockito.verify(finallyCallable, Mockito.atLeastOnce()).call();
 	}
 }

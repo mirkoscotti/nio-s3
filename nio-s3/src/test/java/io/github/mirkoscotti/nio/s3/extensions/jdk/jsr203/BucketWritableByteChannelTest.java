@@ -1,8 +1,5 @@
 package io.github.mirkoscotti.nio.s3.extensions.jdk.jsr203;
 
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.when;
-
 import java.io.IOException;
 import java.nio.ByteBuffer;
 
@@ -41,8 +38,8 @@ class BucketWritableByteChannelTest
 	@BeforeEach
 	void beforeEach()
 	{
-		when(path.getFileSystem()).thenReturn(fileSystem);
-		when(fileSystem.bucketName()).thenReturn("test-bucket");
+		Mockito.when(path.getFileSystem()).thenReturn(fileSystem);
+		Mockito.when(fileSystem.bucketName()).thenReturn("test-bucket");
 	}
 
 	@Test
@@ -61,9 +58,9 @@ class BucketWritableByteChannelTest
 	void ioExceptionWhileWritingTest(@Mock MultipartWriter writer) throws IOException
 	{
 		var buffer = ByteBuffer.wrap(new byte[MULTIPART_THRESHOLD + 1]);
-		when(awsFacade.startMultipartUpload(Mockito.anyString(),
-											Mockito.anyString())).thenReturn(writer);
-		doThrow(TransportException.class).doNothing().when(writer).write(Mockito.any());
+		Mockito.when(awsFacade.startMultipartUpload(Mockito.anyString(), Mockito.anyString()))
+			   .thenReturn(writer);
+		Mockito.doThrow(TransportException.class).doNothing().when(writer).write(Mockito.any());
 		try (var channel = JunitHelper.tryCall(() -> new BucketWritableByteChannel(awsFacade,
 																				   path)))
 		{

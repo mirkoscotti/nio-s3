@@ -1,8 +1,5 @@
 package io.github.mirkoscotti.nio.s3.configuration;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 import java.net.URI;
 import java.util.Map;
 import java.util.Optional;
@@ -59,7 +56,7 @@ class BucketDescriptorTest
 	@Test
 	void uriWithOnlyBucketNameTest()
 	{
-		when(uri.getHost()).thenReturn(BUCKET_NAME);
+		Mockito.when(uri.getHost()).thenReturn(BUCKET_NAME);
 		try (var mock = Mockito.mockConstruction(UriDescriptor.class,
 												 this::configureOnlyBucketName))
 		{
@@ -70,7 +67,7 @@ class BucketDescriptorTest
 	@Test
 	void uriWithBucketNameAndCredentialsTest()
 	{
-		when(uri.getHost()).thenReturn(BUCKET_NAME);
+		Mockito.when(uri.getHost()).thenReturn(BUCKET_NAME);
 		try (var mock = Mockito.mockConstruction(UriDescriptor.class,
 												 this::configureBucketNameAndCredentials))
 		{
@@ -89,7 +86,7 @@ class BucketDescriptorTest
 	@Test
 	void configurationWithRegionTest()
 	{
-		when(uri.getHost()).thenReturn(BUCKET_NAME);
+		Mockito.when(uri.getHost()).thenReturn(BUCKET_NAME);
 		try (var mock = Mockito.mockConstruction(UriDescriptor.class,
 												 this::configureEmptyCredentials))
 		{
@@ -105,7 +102,7 @@ class BucketDescriptorTest
 	@Test
 	void configurationWithCredentialsTest()
 	{
-		when(uri.getHost()).thenReturn(BUCKET_NAME);
+		Mockito.when(uri.getHost()).thenReturn(BUCKET_NAME);
 		try (var mock = Mockito.mockConstruction(UriDescriptor.class,
 												 this::configureOnlyBucketName))
 		{
@@ -124,7 +121,7 @@ class BucketDescriptorTest
 	@Test
 	void configurationTest()
 	{
-		when(uri.getHost()).thenReturn(BUCKET_NAME);
+		Mockito.when(uri.getHost()).thenReturn(BUCKET_NAME);
 		try (var mock = Mockito.mockConstruction(UriDescriptor.class,
 												 this::configureEmptyCredentials))
 		{
@@ -137,7 +134,7 @@ class BucketDescriptorTest
 
 	void wrongBucketName(String bucketName)
 	{
-		when(uri.getHost()).thenReturn(bucketName);
+		Mockito.when(uri.getHost()).thenReturn(bucketName);
 		try (var mock = Mockito.mockConstruction(UriDescriptor.class,
 												 this::configureOnlyBucketName))
 		{
@@ -148,23 +145,23 @@ class BucketDescriptorTest
 	private void configureOnlyBucketName(UriDescriptor uriDescriptor, Context context)
 	{
 		configureBucketName(uriDescriptor, context.arguments().get(0));
-		when(uriDescriptor.credentials()).thenReturn(Optional.empty());
+		Mockito.when(uriDescriptor.credentials()).thenReturn(Optional.empty());
 	}
 
 	private void configureEmptyCredentials(UriDescriptor uriDescriptor, Context context)
 	{
 		configureBucketName(uriDescriptor, context.arguments().get(0));
-		var credentials = mock(CredentialsRecord.class);
-		when(uriDescriptor.credentials()).thenReturn(Optional.of(credentials));
+		var credentials = Mockito.mock(CredentialsRecord.class);
+		Mockito.when(uriDescriptor.credentials()).thenReturn(Optional.of(credentials));
 	}
 
 	private void configureBucketNameAndCredentials(UriDescriptor uriDescriptor, Context context)
 	{
 		configureBucketName(uriDescriptor, context.arguments().get(0));
-		var credentials = mock(CredentialsRecord.class);
-		when(credentials.accessKey()).thenReturn(ACCESS_KEY);
-		when(credentials.secretKey()).thenReturn(SECRET_KEY);
-		when(uriDescriptor.credentials()).thenReturn(Optional.of(credentials));
+		var credentials = Mockito.mock(CredentialsRecord.class);
+		Mockito.when(credentials.accessKey()).thenReturn(ACCESS_KEY);
+		Mockito.when(credentials.secretKey()).thenReturn(SECRET_KEY);
+		Mockito.when(uriDescriptor.credentials()).thenReturn(Optional.of(credentials));
 	}
 
 	private void configureBucketName(UriDescriptor uriDescriptor, Object uri)
@@ -173,6 +170,6 @@ class BucketDescriptorTest
 				.filter(URI.class::isInstance)
 				.map(URI.class::cast)
 				.map(URI::getHost)
-				.ifPresent(when(uriDescriptor.bucketName())::thenReturn);
+				.ifPresent(Mockito.when(uriDescriptor.bucketName())::thenReturn);
 	}
 }
