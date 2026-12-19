@@ -44,7 +44,7 @@ public class S3Container
 
 	private static final String LOCALSTACK = "localstack";
 
-	private static final String IMAGE_NAME = "%1$s/%1$s:2026.03.0".formatted(LOCALSTACK);
+	private static final String IMAGE_NAME = "%1$s/%1$s:2026.12.0".formatted(LOCALSTACK);
 
 	private static final String LOCALSTACK_AUTH_TOKEN = "LOCALSTACK_AUTH_TOKEN";
 
