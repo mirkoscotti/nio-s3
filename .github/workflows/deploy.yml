@@ -40,7 +40,7 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           mvn versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
       - name: Maven Settings
-        uses: s4u/maven-settings-action@v4.0.0
+        uses: s4u/maven-settings-action@v4.1.0
         with:
           servers: |
             [{
