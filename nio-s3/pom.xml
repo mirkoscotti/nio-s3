@@ -47,7 +47,8 @@
 		<junit-bom.version>6.1.3</junit-bom.version>
 		<mockito-bom.version>5.25.0</mockito-bom.version>
 		<testcontainers-bom.version>2.0.5</testcontainers-bom.version>
-		<slf4j-simple.version>2.0.20</slf4j-simple.version>
+		<testcontainers-floci-bom.version>2.18.0</testcontainers-floci-bom.version>
+		<slf4j-bom.version>2.0.20</slf4j-bom.version>
 		<yasson.version>3.0.7</yasson.version>
 		<jimfs.version>1.3.2</jimfs.version>
 		<awaitility.version>4.4.0</awaitility.version>
@@ -58,6 +59,13 @@
 				<groupId>jakarta.platform</groupId>
 				<artifactId>jakarta.jakartaee-bom</artifactId>
 				<version>${jakarta.jakartaee-bom.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.slf4j</groupId>
+				<artifactId>slf4j-bom</artifactId>
+				<version>${slf4j-bom.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -86,6 +94,13 @@
 				<groupId>org.testcontainers</groupId>
 				<artifactId>testcontainers-bom</artifactId>
 				<version>${testcontainers-bom.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>io.floci</groupId>
+				<artifactId>testcontainers-floci-bom</artifactId>
+				<version>${testcontainers-floci-bom.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -133,9 +148,13 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
+			<groupId>io.floci</groupId>
+			<artifactId>testcontainers-floci-aws</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-simple</artifactId>
-			<version>${slf4j-simple.version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
