@@ -30,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import io.github.mirkoscotti.nio.s3.extensions.testcontainers.S3Container;
+import io.github.mirkoscotti.nio.s3.extensions.testcontainers.FlociS3Container;
 import io.github.mirkoscotti.nio.s3.helpers.ContainerHelper;
 import io.github.mirkoscotti.nio.s3.helpers.IoHelper;
 import io.github.mirkoscotti.nio.s3.helpers.JunitHelper;
@@ -70,7 +70,7 @@ class S3FileSystemProviderIT
 
 	@Container
 	@SuppressWarnings("resource")
-	private static final S3Container CONTAINER = new S3Container().withBucket(TEST_BUCKET);
+	private static final FlociS3Container CONTAINER = new FlociS3Container().withBucket(TEST_BUCKET);
 
 	@BeforeAll
 	static void beforeAll()

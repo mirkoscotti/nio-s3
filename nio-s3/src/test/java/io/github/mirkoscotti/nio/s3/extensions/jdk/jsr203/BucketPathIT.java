@@ -23,7 +23,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import io.github.mirkoscotti.nio.s3.configuration.BucketDescriptor;
-import io.github.mirkoscotti.nio.s3.extensions.testcontainers.S3Container;
+import io.github.mirkoscotti.nio.s3.extensions.testcontainers.FlociS3Container;
 import io.github.mirkoscotti.nio.s3.helpers.IoHelper;
 import io.github.mirkoscotti.nio.s3.helpers.JunitHelper;
 
@@ -45,7 +45,7 @@ class BucketPathIT
 
 	private static final String KEY = DIRECTORY.concat(FILE);
 
-	private static final String PATTERN = "s3://%s:%s@test-bucket.s3.%s.localstack.cloud:%d";
+	private static final String PATTERN = "s3://%s:%s@test-bucket.s3.%s.floci.io:%d";
 
 	private static final int POLL_TIMEOUT = 5050;
 
@@ -54,7 +54,7 @@ class BucketPathIT
 
 	@Container
 	@SuppressWarnings("resource")
-	private static final S3Container CONTAINER = new S3Container().withBucket(BUCKET);
+	private static final FlociS3Container CONTAINER = new FlociS3Container().withBucket(BUCKET);
 
 	@BeforeAll
 	static void beforeAll()

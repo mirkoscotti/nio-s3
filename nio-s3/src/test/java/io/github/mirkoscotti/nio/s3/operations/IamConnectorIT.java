@@ -1,12 +1,14 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
+import java.net.URI;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import io.github.mirkoscotti.nio.s3.extensions.testcontainers.S3Container;
+import io.github.mirkoscotti.nio.s3.extensions.testcontainers.FlociS3Container;
 
 /**
  * @author mirko.scotti
@@ -28,16 +30,16 @@ class IamConnectorIT
 
 	@Container
 	@SuppressWarnings("resource")
-	private static final S3Container CONTAINER = new S3Container().withReadOnlyUser(READ_USER)
-																  .withUser(WRITE_USER)
-																  .withBucket(TEST_BUCKET);
+	private static final FlociS3Container CONTAINER = new FlociS3Container().withReadOnlyUser(READ_USER)
+																			.withUser(WRITE_USER)
+																			.withBucket(TEST_BUCKET);
 
 	@Test
 	void permissionDeniedOnFileTest()
 	{
 		var readArn = CONTAINER.arn(READ_USER);
 		var result = IamConnector.create()
-								 .withEndpoint(CONTAINER.getEndpoint())
+								 .withEndpoint(URI.create(CONTAINER.getEndpoint()))
 								 .withRegion(CONTAINER.getRegion())
 								 .withCredentials(CONTAINER.getAccessKey(READ_USER),
 												  CONTAINER.getSecretKey(READ_USER))
@@ -56,7 +58,7 @@ class IamConnectorIT
 		 */
 		var readArn = CONTAINER.arn(WRITE_USER);
 		var result = IamConnector.create()
-								 .withEndpoint(CONTAINER.getEndpoint())
+								 .withEndpoint(URI.create(CONTAINER.getEndpoint()))
 								 .withRegion(CONTAINER.getRegion())
 								 .withCredentials(CONTAINER.getAccessKey(WRITE_USER),
 												  CONTAINER.getSecretKey(WRITE_USER))
@@ -70,7 +72,7 @@ class IamConnectorIT
 	{
 		var readArn = CONTAINER.arn(READ_USER);
 		var result = IamConnector.create()
-								 .withEndpoint(CONTAINER.getEndpoint())
+								 .withEndpoint(URI.create(CONTAINER.getEndpoint()))
 								 .withRegion(CONTAINER.getRegion())
 								 .withCredentials(CONTAINER.getAccessKey(READ_USER),
 												  CONTAINER.getSecretKey(READ_USER))

@@ -41,7 +41,9 @@ public class FlociS3Container
 	extends FlociContainer
 {
 
-	private static final String IMAGE_NAME = "floci/floci:2.7.0-compat";
+	private static final String FLOCI = "floci";
+
+	private static final String IMAGE_NAME = "%1$s/%1$s:2.7.0-compat".formatted(FLOCI);
 
 	private static final String DEFAULT_CREDENTIAL = "test";
 
@@ -49,7 +51,17 @@ public class FlociS3Container
 
 	private static final String AWS_CREDENTIALS_FILE = "/tmp/aws/credentials";
 
-	private static final String AWS_COMMAND = "aws --endpoint-url http://localhost:4566";
+	private static final String LOCAL_CERTIFICATE_PATH = "io/github/mirkoscotti/nio/s3/crt";
+
+	private static final String PRIVATE_KEY = LOCAL_CERTIFICATE_PATH.concat("/server.key");
+
+	private static final String PUBLIC_KEY = LOCAL_CERTIFICATE_PATH.concat("/server.crt");
+
+	private static final String SERVER_PRIVATE_KEY = "/certs/server.key";
+
+	private static final String SERVER_PUBLIC_KEY = "/certs/server.crt";
+
+	private static final String AWS_COMMAND = "aws --endpoint-url http://localhost:4566 ";
 
 	private static final String PROFILE_TEMPLATE = """
 		[%s]
@@ -114,47 +126,47 @@ public class FlociS3Container
 		%s
 		""";
 
-	private static final String CREATE_USER_COMMAND = AWS_COMMAND + " iam create-user --user-name %s";
+	private static final String CREATE_USER_COMMAND = AWS_COMMAND.concat("iam create-user --user-name %s");
 
-	private static final String PUT_USER_POLICY_COMMAND = AWS_COMMAND + " iam put-user-policy --user-name %%s --policy-name %%s --policy-document file://%s".formatted(IAM_POLICY_FILE);
+	private static final String PUT_USER_POLICY_COMMAND = AWS_COMMAND.concat("iam put-user-policy --user-name %%s --policy-name %%s --policy-document file://%s".formatted(IAM_POLICY_FILE));
 
-	private static final String LIST_USERS_COMMAND = AWS_COMMAND + " iam list-users --query 'Users[].UserName' --output text";
+	private static final String LIST_USERS_COMMAND = AWS_COMMAND.concat("iam list-users --query 'Users[].UserName' --output text");
 
-	private static final String GET_CALLER_IDENTITY_COMMAND = AWS_COMMAND + " sts get-caller-identity --profile %s --query Arn --output text";
+	private static final String GET_CALLER_IDENTITY_COMMAND = AWS_COMMAND.concat("sts get-caller-identity --profile %s --query Arn --output text");
 
-	private static final String CREATE_ACCESS_KEY_COMMAND = AWS_COMMAND + " iam create-access-key --user-name %s --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text";
+	private static final String CREATE_ACCESS_KEY_COMMAND = AWS_COMMAND.concat("iam create-access-key --user-name %s --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text");
 
-	private static final String CREATE_BUCKET_COMMAND = AWS_COMMAND + " s3api create-bucket --bucket %s";
+	private static final String CREATE_BUCKET_COMMAND = AWS_COMMAND.concat("s3api create-bucket --bucket %s");
 
-	private static final String CREATE_BUCKET_COMMAND_IN_DIFFERENT_REGION = CREATE_BUCKET_COMMAND.concat(" --region %2$s --create-bucket-configuration LocationConstraint=%2$s");
+	private static final String CREATE_BUCKET_COMMAND_IN_DIFFERENT_REGION = CREATE_BUCKET_COMMAND.formatted(" --region %1$s --create-bucket-configuration LocationConstraint=%1$s");
 
-	private static final String HEAD_BUCKET_COMMAND = AWS_COMMAND + " s3api head-bucket --bucket %s";
+	private static final String HEAD_BUCKET_COMMAND = AWS_COMMAND.concat("s3api head-bucket --bucket %s");
 
-	private static final String DELETE_BUCKET_COMMAND = AWS_COMMAND + " s3api delete-bucket --bucket %s";
+	private static final String DELETE_BUCKET_COMMAND = AWS_COMMAND.concat("s3api delete-bucket --bucket %s");
 
-	private static final String PUT_BUCKET_POLICY_COMMAND = AWS_COMMAND + " s3api put-bucket-policy --bucket %%s --policy file://%s".formatted(BUCKET_POLICY_FILE);
+	private static final String PUT_BUCKET_POLICY_COMMAND = AWS_COMMAND.concat("s3api put-bucket-policy --bucket %%s --policy file://%s".formatted(BUCKET_POLICY_FILE));
 
-	private static final String GET_BUCKET_POLICY_COMMAND = AWS_COMMAND + " s3api get-bucket-policy --bucket %s";
+	private static final String GET_BUCKET_POLICY_COMMAND = AWS_COMMAND.concat("s3api get-bucket-policy --bucket %s");
 
-	private static final String DELETE_BUCKET_POLICY_COMMAND = AWS_COMMAND + " s3api delete-bucket-policy --bucket %s";
+	private static final String DELETE_BUCKET_POLICY_COMMAND = AWS_COMMAND.concat("s3api delete-bucket-policy --bucket %s");
 
 	private static final String DELETE_POLICY_FILE_COMMAND = "rm -f %s".formatted(BUCKET_POLICY_FILE);
 
-	private static final String PUT_BUCKET_ACL_COMMAND = AWS_COMMAND + " s3api put-bucket-acl --bucket %s --acl %s";
+	private static final String PUT_BUCKET_ACL_COMMAND = AWS_COMMAND.concat("s3api put-bucket-acl --bucket %s --acl %s");
 
-	private static final String PUT_OBJECT_COMMAND = AWS_COMMAND + " s3api put-object --bucket %s --key %s";
+	private static final String PUT_OBJECT_COMMAND = AWS_COMMAND.concat("s3api put-object --bucket %s --key %s");
 
-	private static final String PUT_OBJECT_WITH_TEXT_COMMAND = AWS_COMMAND + " s3api put-object --bucket %s --key %s --body %s";
+	private static final String PUT_OBJECT_WITH_TEXT_COMMAND = AWS_COMMAND.concat("s3api put-object --bucket %s --key %s --body %s");
 
-	private static final String HEAD_OBJECT_COMMAND = AWS_COMMAND + " s3api head-object --bucket %s --key %s";
+	private static final String HEAD_OBJECT_COMMAND = AWS_COMMAND.concat("s3api head-object --bucket %s --key %s");
 
-	private static final String GET_OBJECT_COMMAND = AWS_COMMAND + " s3api get-object --bucket %s --key %s %s";
+	private static final String GET_OBJECT_COMMAND = AWS_COMMAND.concat("s3api get-object --bucket %s --key %s %s");
 
-	private static final String GET_OBJECT_ATTRIBUTES_COMMAND = AWS_COMMAND + " s3api get-object-attributes --bucket %s --key %s --object-attributes Checksum ObjectSize ObjectParts";
+	private static final String GET_OBJECT_ATTRIBUTES_COMMAND = AWS_COMMAND.concat("s3api get-object-attributes --bucket %s --key %s --object-attributes Checksum ObjectSize ObjectParts");
 
-	private static final String LIST_OBJECTS_COMMAND = AWS_COMMAND + " s3api list-objects-v2 --bucket %s --query Contents[*].Key --output text";
+	private static final String LIST_OBJECTS_COMMAND = AWS_COMMAND.concat("s3api list-objects-v2 --bucket %s --query Contents[*].Key --output text");
 
-	private static final String DELETE_OBJECT_COMMAND = AWS_COMMAND + " s3api delete-object --bucket %s --key %s";
+	private static final String DELETE_OBJECT_COMMAND = AWS_COMMAND.concat("s3api delete-object --bucket %s --key %s");
 
 	private static final String LAST_MODIFIED_OPTIONS = " --query LastModified --output text";
 
@@ -171,14 +183,23 @@ public class FlociS3Container
 	public FlociS3Container()
 	{
 		super(IMAGE_NAME);
-		withDockerSocket(false);
 		withEnv("DEBUG", "1");
 		withEnv("FLOCI_INIT_HOOKS_SHELL_EXECUTABLE", "/bin/sh");
 		withEnv("FLOCI_INIT_HOOKS_TIMEOUT_SECONDS", "120");
+		withEnv("FLOCI_PROTOCOLS_MAX_REQUEST_SIZE", "4096");
+		withEnv("FLOCI_STORAGE_MODE", "persistent");
+		withEnv("FLOCI_TLS_ENABLED", "true");
 		withEnv("AWS_ACCESS_KEY_ID", DEFAULT_CREDENTIAL);
 		withEnv("AWS_SECRET_ACCESS_KEY", DEFAULT_CREDENTIAL);
 		withEnv("AWS_DEFAULT_REGION", getRegion());
 		withEnv("AWS_SHARED_CREDENTIALS_FILE", AWS_CREDENTIALS_FILE);
+		var mountableFile = MountableFile.forClasspathResource(PRIVATE_KEY, 0644);
+		withCopyFileToContainer(mountableFile, SERVER_PRIVATE_KEY);
+		mountableFile = MountableFile.forClasspathResource(PUBLIC_KEY, 0644);
+		withCopyFileToContainer(mountableFile, SERVER_PUBLIC_KEY);
+		withEnv("FLOCI_TLS_ENABLED", "true");
+		withEnv("FLOCI_TLS_KEY_PATH", SERVER_PRIVATE_KEY);
+		withEnv("FLOCI_TLS_CERT_PATH", SERVER_PUBLIC_KEY);
 	}
 
 	@Override
@@ -187,10 +208,16 @@ public class FlociS3Container
 		var command = commands.stream().collect(Collectors.joining("\n"));
 		var script = GENERIC_COMMAND.formatted(command);
 		var content = script.getBytes(StandardCharsets.UTF_8);
-		withCopyToContainer(Transferable.of(content, 0755), INITIALIZATION_FILE);
+		withCopyToContainer(Transferable.of(content, 755), INITIALIZATION_FILE);
 		super.start();
 		createCredentials();
 		createProfiles();
+	}
+
+	@Override
+	public String getEndpoint()
+	{
+		return "http://localhost.floci.io:%d".formatted(getMappedPort(4566));
 	}
 
 	public FlociS3Container withUser(String user)

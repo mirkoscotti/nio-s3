@@ -33,6 +33,10 @@ jobs:
           path: ~/.m2
           key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-m2
+      - name: Trust Test CA
+        run: |
+          sudo cp src/test/resources/io/github/mirkoscotti/nio/s3/crt/ca.crt /usr/local/share/ca-certificates/nio-s3-test-ca.crt
+          sudo update-ca-certificates
       - name: Build and analyze
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

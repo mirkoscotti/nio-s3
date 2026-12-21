@@ -1,11 +1,13 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
+import java.net.URI;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import io.github.mirkoscotti.nio.s3.extensions.testcontainers.S3Container;
+import io.github.mirkoscotti.nio.s3.extensions.testcontainers.FlociS3Container;
 
 /**
  * @author mirko.scotti
@@ -19,14 +21,14 @@ class StsConnectorIT
 
 	@Container
 	@SuppressWarnings("resource")
-	private static final S3Container CONTAINER = new S3Container().withUser(TEST_USER);
+	private static final FlociS3Container CONTAINER = new FlociS3Container().withUser(TEST_USER);
 
 	@Test
 	void arnTest()
 	{
 		var expected = CONTAINER.arn(TEST_USER);
 		var result = StsConnector.create()
-								 .withEndpoint(CONTAINER.getEndpoint())
+								 .withEndpoint(URI.create(CONTAINER.getEndpoint()))
 								 .withRegion(CONTAINER.getRegion())
 								 .withCredentials(CONTAINER.getAccessKey(TEST_USER),
 												  CONTAINER.getSecretKey(TEST_USER))

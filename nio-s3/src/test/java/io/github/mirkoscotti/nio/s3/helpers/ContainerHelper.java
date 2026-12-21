@@ -36,7 +36,7 @@ public final class ContainerHelper
 	public static Map<String, Object> standardProperties(FlociS3Container container)
 	{
 		return Map.<String, Object>of(BucketProperty.ENDPOINT.toProperty(),
-									  "http://localhost.floci.io:%d".formatted(container.getMappedPort(4566)),
+									  container.getEndpoint(),
 									  BucketProperty.REGION.toProperty(),
 									  container.getRegion(),
 									  BucketProperty.ACCESS_KEY.toProperty(),
