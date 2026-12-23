@@ -12,6 +12,9 @@ jobs:
   assign-triage:
     runs-on: ubuntu-latest
     
+    env:
+      BASE_DIRECTORY: .github/scripts/triage-on-issue
+    
     steps:
       
       - name: Add Triage Label
@@ -19,4 +22,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-        run: bash 
+        run: bash $BASE_DIRECTORY/assign-triage.sh
