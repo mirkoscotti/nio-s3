@@ -136,7 +136,7 @@ class S3ConnectorIT
 		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		Assertions.assertFalse(CONTAINER.bucketExists(BUCKET_NAME));
 		createConnector(USER_1).createBucket(bucketDescriptor);
-		Assertions.assertTrue(CONTAINER.bucketExists(BUCKET_NAME));
+		Assertions.assertTrue(CONTAINER.bucketExists(BUCKET_NAME, USER_1));
 	}
 
 	@Test
@@ -206,7 +206,9 @@ class S3ConnectorIT
 	void objectMetadataTest()
 	{
 		CONTAINER.createBucket(BUCKET_NAME);
-		CONTAINER.createObject(BUCKET_NAME, KEY);
+		CONTAINER.createObject(BUCKET_NAME, "./file.txt");
+		CONTAINER.createObject(BUCKET_NAME, ".");
+		CONTAINER.objectExists(BUCKET_NAME, ".");
 		var basicFileAttributes = createConnector().objectMetadata(BUCKET_NAME, KEY);
 		var lastModified = basicFileAttributes.lastModifiedTime();
 		Assertions.assertEquals(CONTAINER.lastModified(BUCKET_NAME, KEY), lastModified.toInstant());

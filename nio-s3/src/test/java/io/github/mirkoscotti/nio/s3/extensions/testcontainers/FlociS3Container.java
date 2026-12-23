@@ -140,7 +140,22 @@ public class FlociS3Container
 
 	private static final String CREATE_BUCKET_COMMAND_IN_DIFFERENT_REGION = CREATE_BUCKET_COMMAND.formatted(" --region %1$s --create-bucket-configuration LocationConstraint=%1$s");
 
+	private static final String PUT_BUCKET_PUBLIC_ACCESS_BLOCK_COMMAND = AWS_COMMAND.concat("""
+		s3api put-public-access-block \
+		--bucket %s \
+		--public-access-block-configuration \
+		'{"BlockPublicAcls":false,"IgnorePublicAcls":true,"BlockPublicPolicy":false,"RestrictPublicBuckets":false}'
+		""");
+
+	private static final String PUT_BUCKET_OWNERSHIP_CONTROLS_COMMAND = AWS_COMMAND.concat("""
+		s3api put-bucket-ownership-controls \
+		--bucket %s \
+		--ownership-controls Rules=[{ObjectOwnership=ObjectWriter}]
+		""");
+
 	private static final String HEAD_BUCKET_COMMAND = AWS_COMMAND.concat("s3api head-bucket --bucket %s");
+
+	private static final String PROFILED_HEAD_BUCKET_COMMAND = AWS_COMMAND.concat("s3api head-bucket --profile %s --bucket %s");
 
 	private static final String DELETE_BUCKET_COMMAND = AWS_COMMAND.concat("s3api delete-bucket --bucket %s");
 
@@ -302,6 +317,14 @@ public class FlociS3Container
 			var output = execInContainer("sh", "-c", command);
 			var message = "Failed to create bucket %s.";
 			Assertions.assertEquals(0, output.getExitCode(), message.formatted(bucketName));
+			command = PUT_BUCKET_PUBLIC_ACCESS_BLOCK_COMMAND.formatted(bucketName);
+			output = execInContainer("sh", "-c", command);
+			message = "Failed to configure public access block for bucket %s.";
+			Assertions.assertEquals(0, output.getExitCode(), message.formatted(bucketName));
+			command = PUT_BUCKET_OWNERSHIP_CONTROLS_COMMAND.formatted(bucketName);
+			output = execInContainer("sh", "-c", command);
+			message = "Failed to configure bucket ownership controls for bucket %s.";
+			Assertions.assertEquals(0, output.getExitCode(), message.formatted(bucketName));
 		}
 		catch (InterruptedException x)
 		{
@@ -318,6 +341,27 @@ public class FlociS3Container
 	{
 		var result = false;
 		var command = HEAD_BUCKET_COMMAND.formatted(bucketName);
+		try
+		{
+			var output = execInContainer(command.split(SPACE));
+			result = output.getExitCode() == 0;
+		}
+		catch (InterruptedException x)
+		{
+			Thread.currentThread().interrupt();
+			Assertions.fail(x);
+		}
+		catch (IOException x)
+		{
+			Assertions.fail(x);
+		}
+		return result;
+	}
+
+	public boolean bucketExists(String bucketName, String user)
+	{
+		var result = false;
+		var command = PROFILED_HEAD_BUCKET_COMMAND.formatted(user, bucketName);
 		try
 		{
 			var output = execInContainer(command.split(SPACE));
