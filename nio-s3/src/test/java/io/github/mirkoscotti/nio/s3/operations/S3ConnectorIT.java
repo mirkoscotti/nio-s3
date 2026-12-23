@@ -1,5 +1,6 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -22,7 +23,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import io.github.mirkoscotti.nio.s3.configuration.BucketDescriptor;
 import io.github.mirkoscotti.nio.s3.exceptions.TransportException;
-import io.github.mirkoscotti.nio.s3.extensions.testcontainers.S3Container;
+import io.github.mirkoscotti.nio.s3.extensions.testcontainers.FlociS3Container;
 import io.github.mirkoscotti.nio.s3.helpers.ContainerHelper;
 import io.github.mirkoscotti.nio.s3.helpers.IoHelper;
 import io.github.mirkoscotti.nio.s3.helpers.JunitHelper;
@@ -71,9 +72,12 @@ class S3ConnectorIT
 
 	@Container
 	@SuppressWarnings("resource")
-	private static final S3Container CONTAINER = new S3Container().withUser(USER_1, ACCOUNT_1)
-																  .withUser(USER_2, ACCOUNT_2)
-																  .withUser(USER_3, ACCOUNT_1);
+	private static final FlociS3Container CONTAINER = new FlociS3Container().withUser(USER_1,
+																					  ACCOUNT_1)
+																			.withUser(USER_2,
+																					  ACCOUNT_2)
+																			.withUser(USER_3,
+																					  ACCOUNT_1);
 
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private static Path baseDirectory;
@@ -132,7 +136,7 @@ class S3ConnectorIT
 		Mockito.when(bucketKey.bucketName()).thenReturn(BUCKET_NAME);
 		Assertions.assertFalse(CONTAINER.bucketExists(BUCKET_NAME));
 		createConnector(USER_1).createBucket(bucketDescriptor);
-		Assertions.assertTrue(CONTAINER.bucketExists(BUCKET_NAME));
+		Assertions.assertTrue(CONTAINER.bucketExists(BUCKET_NAME, USER_1));
 	}
 
 	@Test
@@ -202,7 +206,9 @@ class S3ConnectorIT
 	void objectMetadataTest()
 	{
 		CONTAINER.createBucket(BUCKET_NAME);
-		CONTAINER.createObject(BUCKET_NAME, KEY);
+		CONTAINER.createObject(BUCKET_NAME, "./file.txt");
+		CONTAINER.createObject(BUCKET_NAME, ".");
+		CONTAINER.objectExists(BUCKET_NAME, ".");
 		var basicFileAttributes = createConnector().objectMetadata(BUCKET_NAME, KEY);
 		var lastModified = basicFileAttributes.lastModifiedTime();
 		Assertions.assertEquals(CONTAINER.lastModified(BUCKET_NAME, KEY), lastModified.toInstant());
@@ -285,7 +291,7 @@ class S3ConnectorIT
 		var accessKey = optional.map(CONTAINER::getAccessKey).orElseGet(CONTAINER::getAccessKey);
 		var secretKey = optional.map(CONTAINER::getSecretKey).orElseGet(CONTAINER::getSecretKey);
 		return S3Connector.create()
-						  .withEndpoint(CONTAINER.getEndpoint())
+						  .withEndpoint(URI.create(CONTAINER.getEndpoint()))
 						  .withRegion(region)
 						  .withCredentials(accessKey, secretKey)
 						  .build();

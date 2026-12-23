@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.DigestInputStream;
@@ -20,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import io.github.mirkoscotti.nio.s3.extensions.testcontainers.S3Container;
+import io.github.mirkoscotti.nio.s3.extensions.testcontainers.FlociS3Container;
 import io.github.mirkoscotti.nio.s3.helpers.ContainerHelper;
 import io.github.mirkoscotti.nio.s3.helpers.IoHelper;
 import io.github.mirkoscotti.nio.s3.helpers.JunitHelper;
@@ -63,10 +64,10 @@ class FileTransferIT
 
 	@Container
 	@SuppressWarnings("resource")
-	private static final S3Container CONTAINER = new S3Container().withUser(SOURCE_USER)
-																  .withUser(TARGET_USER)
-																  .withBucket(SOURCE_BUCKET)
-																  .withBucket(TARGET_BUCKET);
+	private static final FlociS3Container CONTAINER = new FlociS3Container().withUser(SOURCE_USER)
+																			.withUser(TARGET_USER)
+																			.withBucket(SOURCE_BUCKET)
+																			.withBucket(TARGET_BUCKET);
 
 	@BeforeAll
 	static void beforeAll()
@@ -129,7 +130,7 @@ class FileTransferIT
 	{
 		return S3CrtAsyncClient.builder()
 							   .crossRegionAccessEnabled(true)
-							   .endpointOverride(CONTAINER.getEndpoint())
+							   .endpointOverride(URI.create(CONTAINER.getEndpoint()))
 							   .region(region)
 							   .credentialsProvider(() -> AwsBasicCredentials.create(CONTAINER.getAccessKey(user),
 																					 CONTAINER.getSecretKey(user)));

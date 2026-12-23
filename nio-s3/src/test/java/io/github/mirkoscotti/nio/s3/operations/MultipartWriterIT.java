@@ -1,6 +1,7 @@
 package io.github.mirkoscotti.nio.s3.operations;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import io.github.mirkoscotti.nio.s3.extensions.testcontainers.S3Container;
+import io.github.mirkoscotti.nio.s3.extensions.testcontainers.FlociS3Container;
 import io.github.mirkoscotti.nio.s3.helpers.ContainerHelper;
 import io.github.mirkoscotti.nio.s3.helpers.JunitHelper;
 
@@ -41,7 +42,7 @@ class MultipartWriterIT
 
 	@Container
 	@SuppressWarnings("resource")
-	private static final S3Container CONTAINER = new S3Container().withBucket(TEST_BUCKET);
+	private static final FlociS3Container CONTAINER = new FlociS3Container().withBucket(TEST_BUCKET);
 
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private static Path baseDirectory;
@@ -52,7 +53,7 @@ class MultipartWriterIT
 	static void beforeAll()
 	{
 		client = S3AsyncClient.crtBuilder()
-							  .endpointOverride(CONTAINER.getEndpoint())
+							  .endpointOverride(URI.create(CONTAINER.getEndpoint()))
 							  .region(Region.of(CONTAINER.getRegion()))
 							  .credentialsProvider(() -> AwsBasicCredentials.create(CONTAINER.getAccessKey(),
 																					CONTAINER.getSecretKey()))
